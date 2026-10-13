@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf8f5;
+  --color-forest: #1e3f3b;
+  --color-charcoal: #1f2937;
+  --color-accent: #d97736;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-charcoal;
+  }
+}
