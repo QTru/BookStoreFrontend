@@ -11,8 +11,8 @@ import BookGrid from '@/features/catalogue/components/BookGrid/BookGrid';
 
 export default function Catalogue() {
   const { query, updateFilters, setPage, clearFilters, activeFilterCount } = useCatalogueFilters();
-  const { data, loading, error } = useCatalogueBooks(query);
-  const { categories, facets } = useCatalogueMeta();
+  const { data, loading, error, retry } = useCatalogueBooks(query);
+  const { categories, facets, retry: retryMeta } = useCatalogueMeta();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -71,14 +71,27 @@ export default function Catalogue() {
           />
 
           {error ? (
-            <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
-              {error}
-            </p>
+            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700">
+              <span className="flex-1">{error}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  retry();
+                  retryMeta();
+                }}
+                className="rounded-md bg-red-700 px-3 py-1.5 font-semibold text-white hover:opacity-90"
+              >
+                Try again
+              </button>
+            </div>
           ) : (
             <BookGrid
               books={data?.content ?? null}
               loading={loading}
               skeletonCount={query.size}
+              hasFilters={activeFilterCount > 0}
+              pageOutOfRange={!!data && data.content.length === 0 && data.totalElements > 0}
+              onFirstPage={() => setPage(1)}
               onAddToCart={handleAddToCart}
               onClearFilters={clearFilters}
             />

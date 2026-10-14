@@ -21,15 +21,21 @@ export interface CatalogueFacets {
   languages: string[];
 }
 
-/** One title (books row) with its variants (book_variants) rolled up for the card. */
+/** Response of GET /api/catalogue/filters. */
+export interface CatalogueFilters extends CatalogueFacets {
+  categories: Category[];
+}
+
+/**
+ * One title (books row) with its ACTIVE variants rolled up for the card.
+ * Mirrors the backend record dto/catalogue/BookSummaryResponse.java.
+ */
 export interface BookSummary {
   id: number;
   title: string;
   slug: string;
   coverImageUrl: string | null;
   authors: string[];
-  authorIds: number[];
-  publisherIds: number[];
   categoryId: number;
   language: string;
   minSalePrice: number;
