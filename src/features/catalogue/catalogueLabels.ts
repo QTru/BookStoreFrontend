@@ -13,6 +13,8 @@ export const SORT_LABELS: Record<SortOption, string> = {
   price_desc: 'Price: high to low',
   rating: 'Top rated',
   title: 'Title A–Z',
+  bestselling: 'Bestselling',
+  discount: 'Biggest discount',
 };
 
 const LANGUAGE_LABELS: Record<string, string> = { vi: 'Vietnamese', en: 'English' };
