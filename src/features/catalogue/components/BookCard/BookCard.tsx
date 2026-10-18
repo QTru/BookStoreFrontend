@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShoppingCart } from 'lucide-react';
+import { CalendarClock, ShoppingCart } from 'lucide-react';
 import BookCover from '@/components/common/BookCover/BookCover';
 import StarRating from '@/components/common/StarRating/StarRating';
 import type { BookSummary } from '@/types/catalogue.types';
@@ -63,18 +63,24 @@ export default function BookCard({ book, onAddToCart }: BookCardProps) {
           ))}
         </ul>
 
+        {/* Out of stock is still orderable as a pre-order (ships when restocked). */}
         <button
           type="button"
           onClick={() => onAddToCart(book)}
-          disabled={!book.inStock}
-          className="relative z-10 mt-auto flex items-center justify-center gap-2 rounded-md bg-forest py-2 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-charcoal/20 disabled:text-charcoal/50"
+          className={`relative z-10 mt-auto flex items-center justify-center gap-2 rounded-md py-2 text-sm font-semibold transition-colors ${
+            book.inStock
+              ? 'bg-forest text-paper hover:opacity-90'
+              : 'border border-forest bg-white text-forest hover:bg-forest hover:text-paper'
+          }`}
         >
           {book.inStock ? (
             <>
               <ShoppingCart size={16} /> Add to cart
             </>
           ) : (
-            'Out of stock'
+            <>
+              <CalendarClock size={16} /> Pre-order
+            </>
           )}
         </button>
       </div>
