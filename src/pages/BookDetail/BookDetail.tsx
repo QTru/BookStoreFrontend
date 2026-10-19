@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BookX } from 'lucide-react';
 import BookCover from '@/components/common/BookCover/BookCover';
 import StarRating from '@/components/common/StarRating/StarRating';
-import type { BookSummary } from '@/types/catalogue.types';
 import type { BookDetail as BookDetailData, Variant } from '@/types/bookDetail.types';
 import { useGetBookDetailQuery, useGetRelatedBooksQuery } from '@/features/book-detail/services/bookDetailApi';
 import { ROLE_LABELS, defaultVariant } from '@/features/book-detail/bookDetailLabels';
@@ -15,9 +14,8 @@ import SpecsTab from '@/features/book-detail/components/SpecsTab/SpecsTab';
 import ReviewsTab from '@/features/book-detail/components/ReviewsTab/ReviewsTab';
 import RelatedBooks from '@/features/book-detail/components/RelatedBooks/RelatedBooks';
 
-// Placeholders until cart / checkout / wishlist / sample reader exist.
+// Placeholders until wishlist / sample reader exist.
 const logAction = (action: string, ...details: unknown[]) => console.log(action, ...details);
-const handleAddRelatedToCart = (book: BookSummary) => logAction('Add to cart:', book.id, book.title);
 
 export default function BookDetail() {
   const { slug = '' } = useParams();
@@ -139,8 +137,8 @@ function BookDetailView({ book }: { book: BookDetailData }) {
           <PurchasePanel
             key={variant.id}
             variant={variant}
-            onAddToCart={(v, quantity) => logAction('Add to cart:', v.sku, quantity)}
-            onBuyNow={(v, quantity) => logAction('Buy now:', v.sku, quantity)}
+            slug={book.slug}
+            title={book.title}
             onToggleWishlist={() => logAction('Toggle wishlist:', book.id)}
             onReadSample={(v) => logAction('Read sample:', v.sku)}
           />
@@ -173,8 +171,8 @@ function BookDetailView({ book }: { book: BookDetailData }) {
 
       {related.data && (
         <>
-          <RelatedBooks title="More by this author" books={related.data.sameAuthor} onAddToCart={handleAddRelatedToCart} />
-          <RelatedBooks title="More in this category" books={related.data.sameCategory} onAddToCart={handleAddRelatedToCart} />
+          <RelatedBooks title="More by this author" books={related.data.sameAuthor} />
+          <RelatedBooks title="More in this category" books={related.data.sameCategory} />
         </>
       )}
     </article>

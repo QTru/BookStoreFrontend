@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Checkbox from '@/components/common/Checkbox/Checkbox';
 import type { FacetOption } from '@/types/catalogue.types';
+import { normalizeText } from '@/utils/normalizeText';
 
 interface SearchableCheckListProps {
   label: string;
@@ -11,8 +12,7 @@ interface SearchableCheckListProps {
 
 const VISIBLE_COUNT = 5;
 
-const normalize = (text: string) =>
-  text.replace(/đ/gi, 'd').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const normalize = normalizeText;
 
 /** Checkbox list for publishers / authors, with a search box once the list gets long. */
 export default function SearchableCheckList({ label, options, selectedIds, onChange }: SearchableCheckListProps) {

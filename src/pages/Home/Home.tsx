@@ -1,4 +1,3 @@
-import type { BookSummary } from '@/types/catalogue.types';
 import { catalogueLink } from '@/features/catalogue/hooks/useCatalogueFilters';
 import { useCatalogueMeta } from '@/features/catalogue/hooks/useCatalogueBooks';
 import { useSearchBooksQuery } from '@/features/catalogue/services/catalogueApi';
@@ -18,9 +17,6 @@ const SHELVES = {
   topRated: catalogueLink({ sort: 'rating' }),
 } satisfies Record<string, CatalogueView>;
 
-// Placeholder until the cart exists.
-const handleAddToCart = (book: BookSummary) => console.log('Add to cart:', book.id, book.title);
-
 function CatalogueShelf({ title, shelf }: { title: string; shelf: CatalogueView }) {
   const { data, isLoading, error, refetch } = useSearchBooksQuery(shelf.query);
   return (
@@ -31,7 +27,6 @@ function CatalogueShelf({ title, shelf }: { title: string; shelf: CatalogueView 
       error={error ? (error.message ?? 'Failed to load books') : null}
       onRetry={() => void refetch()}
       viewAllTo={shelf.to}
-      onAddToCart={handleAddToCart}
     />
   );
 }
