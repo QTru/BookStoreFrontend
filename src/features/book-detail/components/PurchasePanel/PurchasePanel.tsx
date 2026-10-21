@@ -8,6 +8,7 @@ import QuantityStepper from '@/components/common/QuantityStepper/QuantityStepper
 import { selectLineByVariant } from '@/features/cart/cartSlice';
 import { maxQuantity } from '@/features/cart/cartRules';
 import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
+import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
 import { isDigital } from '../../bookDetailLabels';
 import StockStatus from './StockStatus';
 
@@ -26,6 +27,7 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
   const [wishlisted, setWishlisted] = useState(false);
   const navigate = useNavigate();
   const addToCart = useAddToCart();
+  const requireAuth = useRequireAuth();
   const inCart = useAppSelector(selectLineByVariant(variant.id))?.quantity ?? 0;
   const digital = isDigital(variant);
   // Out-of-stock physical editions are sold as pre-orders instead of being blocked.
@@ -53,12 +55,7 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
 
       <div className="flex flex-wrap items-center gap-3">
         {!digital && (
-          <QuantityStepper
-            value={addQuantity}
-            max={Math.max(1, remaining)}
-            onChange={setQuantity}
-            disabled={!canAdd}
-          />
+          <QuantityStepper value={addQuantity} max={Math.max(1, remaining)} onChange={setQuantity} disabled={!canAdd} />
         )}
         <button
           type="button"
@@ -72,9 +69,10 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
         <button
           type="button"
           // Adds what can still be added (nothing when the cart already has the max), then opens the cart.
+          // Guests keep the item in their cart and log in first, coming back to the cart afterwards.
           onClick={() => {
             if (canAdd) addToCart(variant, slug, title, addQuantity);
-            navigate('/cart');
+            if (requireAuth('/cart')) navigate('/cart');
           }}
           className="flex h-11 flex-1 items-center justify-center rounded-md bg-accent px-5 font-semibold text-white hover:opacity-90 sm:flex-none"
         >
@@ -83,6 +81,8 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
         <button
           type="button"
           onClick={() => {
+            // The wishlist belongs to an account: guests log in, then return to this book.
+            if (!requireAuth()) return;
             setWishlisted((prev) => !prev);
             onToggleWishlist();
           }}

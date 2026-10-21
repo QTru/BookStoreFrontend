@@ -1,4 +1,7 @@
-import { BadgeCheck, MessageSquare } from 'lucide-react';
+import { BadgeCheck, MessageSquare, PenLine } from 'lucide-react';
+import { useAppDispatch } from '@/store/hooks';
+import { showToast } from '@/store/slices/toastSlice';
+import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
 import StarRating from '@/components/common/StarRating/StarRating';
 import type { RatingSummary } from '@/types/bookDetail.types';
 import { useBookReviews } from '../../hooks/useBookReviews';
@@ -41,6 +44,23 @@ function RatingSummaryPanel({ rating }: { rating: RatingSummary }) {
   );
 }
 
+/** Reviews need an account: guests are sent to log in and come back here. */
+function WriteReviewButton() {
+  const requireAuth = useRequireAuth();
+  const dispatch = useAppDispatch();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (requireAuth()) dispatch(showToast({ message: 'Writing reviews is coming soon.' }));
+      }}
+      className="flex items-center gap-2 rounded-md border border-forest px-4 py-2 text-sm font-semibold text-forest hover:bg-forest hover:text-paper"
+    >
+      <PenLine size={16} /> Write a review
+    </button>
+  );
+}
+
 export default function ReviewsTab({ slug, rating }: ReviewsTabProps) {
   const { reviews, loading, loadingMore, hasMore, error, loadMore } = useBookReviews(slug);
 
@@ -50,13 +70,19 @@ export default function ReviewsTab({ slug, rating }: ReviewsTabProps) {
         <MessageSquare size={32} className="text-charcoal/30" />
         <p className="font-semibold text-charcoal">No reviews yet</p>
         <p className="text-sm">Be the first to share your thoughts after reading this book.</p>
+        <div className="mt-2">
+          <WriteReviewButton />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="grid gap-8 md:grid-cols-[16rem_1fr]">
-      <RatingSummaryPanel rating={rating} />
+      <div className="space-y-4">
+        <RatingSummaryPanel rating={rating} />
+        <WriteReviewButton />
+      </div>
 
       <div>
         {loading ? (
