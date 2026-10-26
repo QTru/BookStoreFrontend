@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, Download, Truck, type LucideIcon } from 'lucide-react';
+import { Download, PackageX, Truck, type LucideIcon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useAppliedVoucher } from '@/features/cart/hooks/useAppliedVoucher';
 import VoucherPicker from '@/features/cart/components/VoucherPicker/VoucherPicker';
@@ -15,11 +15,12 @@ import EmptyCart from '@/features/cart/components/EmptyCart/EmptyCart';
 
 type ReadyItem = Extract<CartItem, { status: 'ready' }>;
 
-// One order can ship in several parcels: in-stock copies first, pre-orders once restocked.
+// Only in-stock copies are sold. Lines that sold out since they were added stay visible (not counted)
+// so the customer can switch format or remove them, instead of them silently disappearing.
 const GROUPS: { id: LineGroup; title: string; note: string; icon: LucideIcon }[] = [
   { id: 'now', title: 'Ships now', note: 'In stock', icon: Truck },
-  { id: 'preorder', title: 'Pre-order', note: 'Ships separately when restocked', icon: CalendarClock },
   { id: 'digital', title: 'Digital', note: 'Available instantly after payment', icon: Download },
+  { id: 'soldOut', title: 'Out of stock', note: 'Not included in your total', icon: PackageX },
 ];
 
 /** "nhung-nguoi-kinh-te-hoc-220" -> "Nhung nguoi kinh te hoc" (when the book itself can't be loaded). */
@@ -36,24 +37,27 @@ export default function Cart() {
 
   const ready = items.filter((i): i is ReadyItem => i.status === 'ready');
 
-  // Stock may have dropped since the book was added: bring quantities back under the limit.
+  // Stock may have dropped since the book was added: bring quantities back down to what is left.
+  // Sold-out lines (max 0) are left as they are and shown in their own section.
   useEffect(() => {
     for (const { line, book, variant } of ready) {
       const max = maxQuantity(variant);
-      if (line.quantity > max) {
+      if (max > 0 && line.quantity > max) {
         dispatch(setQuantity({ variantId: line.variantId, quantity: max, max }));
         dispatch(
           showToast({
             tone: 'warning',
-            message: `Quantity updated: only ${max} of ${book.title} can be ordered now.`,
+            message: `Quantity updated: only ${max} of ${book.title} left in stock.`,
           }),
         );
       }
     }
   }, [dispatch, ready]);
 
-  // Vouchers are checked against the sale-price subtotal (orders.subtotal), pre-orders and digital included.
-  const subtotal = ready.reduce((sum, i) => sum + i.variant.salePrice * i.line.quantity, 0);
+  // Totals (and the voucher check against orders.subtotal) only count lines that can be bought now.
+  const buyable = ready.filter((i) => lineGroup(i.variant) !== 'soldOut');
+  const soldOutCount = ready.length - buyable.length;
+  const subtotal = buyable.reduce((sum, i) => sum + i.variant.salePrice * i.line.quantity, 0);
   const appliedVoucher = useAppliedVoucher(subtotal);
   const stillLoading = items.some((i) => i.status === 'loading');
 
@@ -63,8 +67,8 @@ export default function Cart() {
   const voucherForUi = appliedVoucher && stillLoading ? { ...appliedVoucher, loading: true } : appliedVoucher;
   const voucherDiscount = appliedVoucher && !stillLoading ? appliedVoucher.eligibility.discount : 0;
 
-  const coverTotal = ready.reduce((sum, i) => sum + i.variant.coverPrice * i.line.quantity, 0);
-  const itemCount = ready.reduce((sum, i) => sum + i.line.quantity, 0);
+  const coverTotal = buyable.reduce((sum, i) => sum + i.variant.coverPrice * i.line.quantity, 0);
+  const itemCount = buyable.reduce((sum, i) => sum + i.line.quantity, 0);
   const others = items.filter((i) => i.status !== 'ready');
 
   return (
@@ -123,7 +127,7 @@ export default function Cart() {
                 className="rounded-lg bg-white px-4 ring-1 ring-charcoal/10"
               >
                 <h2 id={`cart-${group.id}`} className="flex items-center gap-2 border-b border-charcoal/10 py-3">
-                  <Icon size={18} className={group.id === 'preorder' ? 'text-amber-600' : 'text-forest'} />
+                  <Icon size={18} className={group.id === 'soldOut' ? 'text-red-600' : 'text-forest'} />
                   <span className="font-semibold">{group.title}</span>
                   <span className="text-sm text-charcoal/50">· {group.note}</span>
                 </h2>
@@ -152,7 +156,7 @@ export default function Cart() {
             voucherCode={appliedVoucher?.code ?? null}
             voucherSlot={<VoucherPicker subtotal={subtotal} applied={voucherForUi} />}
             pending={others.length > 0}
-            hasPreorders={ready.some((i) => lineGroup(i.variant) === 'preorder')}
+            soldOutCount={soldOutCount}
           />
         </div>
       </div>
