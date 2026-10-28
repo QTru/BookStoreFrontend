@@ -10,3 +10,14 @@ export interface CartLine {
   /** Epoch ms; keeps lines in the order they were added. */
   addedAt: number;
 }
+
+/** A signed-in customer's cart as the server returns it (Redis). Lines have the same shape as CartLine. */
+export interface CartResponse {
+  lines: CartLine[];
+  voucherCode: string | null;
+  /** What the server changed while checking the cart (owned e-books removed, quantities lowered...). */
+  notices: string[];
+}
+
+/** After logging in: combine both carts, keep this browser's (LOCAL) or the saved one (SERVER). */
+export type MergeStrategy = 'MERGE' | 'LOCAL' | 'SERVER';

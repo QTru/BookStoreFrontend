@@ -10,7 +10,7 @@ import {
   restoreCart,
   restoreItem,
   setQuantity,
-  type CartState,
+  type CartSnapshot,
 } from '../cartSlice';
 import { maxQuantity } from '../cartRules';
 
@@ -39,9 +39,17 @@ export function useCartActions() {
       changeVariant: (line: CartLine, to: Variant) =>
         dispatch(changeVariant({ fromId: line.variantId, toId: to.id, max: maxQuantity(to) })),
       /** Empties the cart and drops the voucher; Undo brings both back. */
-      clear: (previous: CartState) => {
+      clear: (previous: CartSnapshot) => {
         dispatch(clearCart());
-        dispatch(showToast({ message: 'Cart cleared', action: { label: 'Undo', dispatch: restoreCart(previous) } }));
+        dispatch(
+          showToast({
+            message: 'Cart cleared',
+            action: {
+              label: 'Undo',
+              dispatch: restoreCart({ lines: previous.lines, voucherCode: previous.voucherCode }),
+            },
+          }),
+        );
       },
     };
   }, [dispatch]);

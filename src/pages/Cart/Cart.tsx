@@ -39,7 +39,9 @@ export default function Cart() {
 
   // Stock may have dropped since the book was added: bring quantities back down to what is left.
   // Sold-out lines (max 0) are left as they are and shown in their own section.
+  // Not while the signed-in cart is still loading: those lines are about to be replaced.
   useEffect(() => {
+    if (cart.status === 'loading') return;
     for (const { line, book, variant } of ready) {
       const max = maxQuantity(variant);
       if (max > 0 && line.quantity > max) {
@@ -52,7 +54,7 @@ export default function Cart() {
         );
       }
     }
-  }, [dispatch, ready]);
+  }, [dispatch, ready, cart.status]);
 
   // Totals (and the voucher check against orders.subtotal) only count lines that can be bought now.
   const buyable = ready.filter((i) => lineGroup(i.variant) !== 'soldOut');
@@ -61,6 +63,8 @@ export default function Cart() {
   const appliedVoucher = useAppliedVoucher(subtotal);
   const stillLoading = items.some((i) => i.status === 'loading');
 
+  // Signed in, the cart is loaded from (or merged into) the account first.
+  if (cart.status === 'loading') return <CartLoading />;
   if (items.length === 0) return <EmptyCart />;
 
   // Until every book has loaded the subtotal is incomplete: show the voucher as "checking", take nothing off.
@@ -159,6 +163,22 @@ export default function Cart() {
             soldOutCount={soldOutCount}
           />
         </div>
+      </div>
+    </section>
+  );
+}
+
+function CartLoading() {
+  return (
+    <section aria-busy="true" aria-label="Loading your cart">
+      <div className="mb-6 h-9 w-48 animate-pulse rounded bg-charcoal/10" />
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+        <ul className="divide-y divide-charcoal/10 rounded-lg bg-white px-4 ring-1 ring-charcoal/10">
+          {[0, 1, 2].map((i) => (
+            <CartLineSkeleton key={i} />
+          ))}
+        </ul>
+        <div className="h-72 animate-pulse rounded-lg bg-charcoal/10" />
       </div>
     </section>
   );
