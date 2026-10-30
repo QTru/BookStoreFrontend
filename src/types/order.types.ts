@@ -87,6 +87,8 @@ export interface OrderDetail {
   } | null;
   note: string | null;
   payment: { method: PaymentMethod; provider: string | null; status: PaymentStatus; paidAt: string | null } | null;
+  /** Paid online and not paid yet: when the order is cancelled automatically if still unpaid. */
+  paymentDueAt: string | null;
   shipments: OrderShipment[];
   items: OrderLine[];
 }

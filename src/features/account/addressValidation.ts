@@ -2,6 +2,9 @@ import type { Address, AddressInput } from '@/types/account.types';
 
 // Same rules as the backend (dto/account/AddressRequest.java), checked before sending.
 
+/** Matches AddressService.MAX_ADDRESSES on the backend. */
+export const MAX_ADDRESSES = 10;
+
 export type AddressField = Exclude<keyof AddressInput, 'makeDefault'>;
 export type AddressErrors = Partial<Record<AddressField, string | null>>;
 

@@ -70,7 +70,7 @@ const errorOf = (error: unknown): QueryError =>
 // At most 3 toasts show at once (toastSlice): past that, the last one sums up the rest.
 const MAX_NOTICE_TOASTS = 3;
 
-function showNotices(dispatch: AppDispatch, notices: string[]) {
+export function showNotices(dispatch: AppDispatch, notices: string[]) {
   const shown =
     notices.length > MAX_NOTICE_TOASTS
       ? [...notices.slice(0, MAX_NOTICE_TOASTS - 1), `${notices.slice(MAX_NOTICE_TOASTS - 1).join('. ')}.`]

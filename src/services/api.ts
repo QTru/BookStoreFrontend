@@ -5,12 +5,15 @@ import { API_BASE_URL } from '@/config/env';
 export class ApiError extends Error {
   readonly status: number;
   readonly parameter?: string;
+  /** The whole ProblemDetail, for errors that carry more (e.g. checkout's 409 has the new quote). */
+  readonly body?: unknown;
 
-  constructor(message: string, status: number, parameter?: string) {
+  constructor(message: string, status: number, parameter?: string, body?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.parameter = parameter;
+    this.body = body;
   }
 }
 
@@ -52,6 +55,7 @@ export function toApiError(error: unknown): ApiError {
       problem?.detail ?? `Request failed (${error.response.status})`,
       error.response.status,
       problem?.parameter,
+      problem ?? undefined,
     );
   }
   return new ApiError(error instanceof Error ? error.message : 'Request failed', 0);
