@@ -4,7 +4,7 @@ import { useAppDispatch } from '@/store/hooks';
 import { showToast } from '@/store/slices/toastSlice';
 import { toQueryError, type QueryError } from '@/services/axiosBaseQuery';
 import { validateNewPassword } from '@/features/auth/authValidation';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 import PasswordStrengthMeter from '@/features/auth/components/PasswordStrengthMeter/PasswordStrengthMeter';
 import { useChangePasswordMutation } from '../../services/accountApi';
 import SectionCard from '../SectionCard/SectionCard';

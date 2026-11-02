@@ -4,7 +4,7 @@ import Modal from '@/components/common/Modal/Modal';
 import Checkbox from '@/components/common/Checkbox/Checkbox';
 import type { QueryError } from '@/services/axiosBaseQuery';
 import type { Address, AddressInput } from '@/types/account.types';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 import { validateAddress, type AddressErrors, type AddressField } from '../../addressValidation';
 
 interface AddressFormDialogProps {

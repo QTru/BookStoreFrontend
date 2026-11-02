@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import Modal from '@/components/common/Modal/Modal';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 import { toQueryError, type QueryError } from '@/services/axiosBaseQuery';
 
 export interface PasswordRequest {
