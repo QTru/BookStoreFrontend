@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout/MainLayout';
 import Home from '@/pages/Home/Home';
@@ -12,7 +13,6 @@ import OrderDetail from '@/pages/OrderDetail/OrderDetail';
 import Checkout from '@/pages/Checkout/Checkout';
 import CheckoutPay from '@/pages/CheckoutPay/CheckoutPay';
 import AdminLayout from '@/components/layout/AdminLayout/AdminLayout';
-import AdminDashboard from '@/pages/Admin/AdminDashboard/AdminDashboard';
 import AdminProducts from '@/pages/Admin/AdminProducts/AdminProducts';
 import AdminProductEdit from '@/pages/Admin/AdminProductEdit/AdminProductEdit';
 import AdminCategories from '@/pages/Admin/AdminCategories/AdminCategories';
@@ -22,6 +22,9 @@ import AdminOrders from '@/pages/Admin/AdminOrders/AdminOrders';
 import AdminOrderDetail from '@/pages/Admin/AdminOrderDetail/AdminOrderDetail';
 import ProtectedRoute from './ProtectedRoute';
 import AdminRoute from './AdminRoute';
+
+// Loaded on demand: it carries the chart library, which the shop pages never need.
+const AdminDashboard = lazy(() => import('@/pages/Admin/AdminDashboard/AdminDashboard'));
 
 export default function AppRoutes() {
   return (
@@ -84,7 +87,14 @@ export default function AppRoutes() {
           </AdminRoute>
         }
       >
-        <Route index element={<AdminDashboard />} />
+        <Route
+          index
+          element={
+            <Suspense fallback={<div className="h-72 animate-pulse rounded-lg bg-charcoal/10" />}>
+              <AdminDashboard />
+            </Suspense>
+          }
+        />
         <Route path="products" element={<AdminProducts />} />
         <Route path="products/new" element={<AdminProductEdit />} />
         <Route path="products/:id" element={<AdminProductEdit />} />
