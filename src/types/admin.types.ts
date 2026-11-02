@@ -166,11 +166,12 @@ export interface AdminLookups {
   authors: FacetOption[];
 }
 
+/** Lists are "any of" (empty = all); sort = "title:asc,price:desc" (see features/admin/sorting.ts). */
 export interface BookListQuery {
   q: string;
-  categoryId: number | null;
-  status: BookStatus | '';
-  format: FormatType | '';
+  categoryIds: number[];
+  status: BookStatus[];
+  format: FormatType[];
   usage: Usage;
   sort: string;
   /** 0-based. */
@@ -209,9 +210,10 @@ export interface AccountUpdateInput {
 
 export interface AccountListQuery {
   q: string;
-  role: Role | '';
-  status: AccountStatus | '';
+  role: Role[];
+  status: AccountStatus[];
   usage: Usage;
+  sort: string;
   page: number;
 }
 
@@ -238,13 +240,14 @@ export interface AdminOrderDetail {
 
 export interface OrderListQuery {
   q: string;
-  status: OrderStatus | '';
-  paymentMethod: PaymentMethod | '';
-  paymentStatus: PaymentStatus | '';
+  status: OrderStatus[];
+  paymentMethod: PaymentMethod[];
+  paymentStatus: PaymentStatus[];
   /** yyyy-MM-dd, inclusive. */
   from: string;
   to: string;
-  sort: 'newest' | 'oldest';
+  /** Default (empty): newest purchase first. */
+  sort: string;
   page: number;
 }
 
