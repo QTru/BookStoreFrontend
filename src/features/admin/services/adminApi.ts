@@ -19,14 +19,24 @@ import type {
   BookStatus,
   CategoryInput,
   OrderListQuery,
+  ReceiptListQuery,
+  ReceiptLookups,
+  ReceiptSaveInput,
+  ReceiptVariant,
   StatsQuery,
+  StockReceiptDetail,
+  StockReceiptRow,
   Usage,
   VariantInput,
 } from '@/types/admin.types';
 
-// Backend: controllers/admin/AdminCatalogController.java and AdminPeopleController.java (ADMIN only).
+// Backend: controllers/admin/AdminCatalogController.java, AdminPeopleController.java and
+// AdminStockReceiptController.java (ADMIN only).
 
 const A = '/api/admin';
+const R = `${A}/stock-receipts`;
+// A receipt changes stock: books (stock, low-stock list), the store's availability and its own lists.
+const RECEIPT_CHANGES = ['AdminReceipt', 'AdminReceiptLookups', 'AdminBook', 'Book', 'Catalogue'] as const;
 
 /** Query params without empty values (the backend treats a missing param as "any"). */
 const params = (query: object) =>
@@ -143,6 +153,40 @@ export const adminApi = baseApi.injectEndpoints({
       query: (code) => `${A}/orders/${encodeURIComponent(code)}`,
       providesTags: ['AdminOrder'],
     }),
+
+    // ==================== stock receipts ====================
+    getAdminReceipts: build.query<Page<StockReceiptRow>, ReceiptListQuery>({
+      query: (query) => ({ url: R, params: params(query) }),
+      providesTags: ['AdminReceipt'],
+    }),
+    getAdminReceipt: build.query<StockReceiptDetail, number>({
+      query: (id) => `${R}/${id}`,
+      providesTags: (_result, _error, id) => [{ type: 'AdminReceipt', id }],
+    }),
+    getReceiptLookups: build.query<ReceiptLookups, void>({
+      query: () => `${R}/lookups`,
+      providesTags: ['AdminReceiptLookups'],
+    }),
+    getReceiptVariants: build.query<ReceiptVariant[], { q: string; supplierId: number }>({
+      query: (query) => ({ url: `${R}/variants`, params: params(query) }),
+      providesTags: ['AdminBook'],
+    }),
+    createReceipt: build.mutation<StockReceiptDetail, ReceiptSaveInput>({
+      query: (data) => ({ url: R, method: 'POST', data }),
+      invalidatesTags: RECEIPT_CHANGES,
+    }),
+    updateReceipt: build.mutation<StockReceiptDetail, ReceiptSaveInput & { id: number }>({
+      query: ({ id, ...data }) => ({ url: `${R}/${id}`, method: 'PUT', data }),
+      invalidatesTags: RECEIPT_CHANGES,
+    }),
+    confirmReceipt: build.mutation<StockReceiptDetail, { id: number; revision: string }>({
+      query: ({ id, revision }) => ({ url: `${R}/${id}/confirm`, method: 'POST', data: { revision } }),
+      invalidatesTags: RECEIPT_CHANGES,
+    }),
+    cancelReceipt: build.mutation<StockReceiptDetail, { id: number; revision: string }>({
+      query: ({ id, revision }) => ({ url: `${R}/${id}/cancel`, method: 'POST', data: { revision } }),
+      invalidatesTags: ['AdminReceipt'],
+    }),
   }),
 });
 
@@ -172,4 +216,12 @@ export const {
   useGetAdminOrdersQuery,
   useGetAdminOrderCountsQuery,
   useGetAdminOrderQuery,
+  useGetAdminReceiptsQuery,
+  useGetAdminReceiptQuery,
+  useGetReceiptLookupsQuery,
+  useGetReceiptVariantsQuery,
+  useCreateReceiptMutation,
+  useUpdateReceiptMutation,
+  useConfirmReceiptMutation,
+  useCancelReceiptMutation,
 } = adminApi;

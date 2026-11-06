@@ -321,3 +321,131 @@ export interface StatsQuery {
   from: string;
   to: string;
 }
+
+// ==================== stock receipts ====================
+// Mirrors dto/admin/AdminStockReceiptDto. Only a DRAFT receipt can be changed; confirming it adds the copies to
+// stock, after which the receipt is read only.
+
+export type ReceiptStatus = 'DRAFT' | 'CONFIRMED' | 'CANCELLED';
+export type PurchaseType = 'OUTRIGHT' | 'CONSIGNMENT';
+/** Which date the list's From / To range applies to. */
+export type ReceiptDateField = 'created' | 'imported';
+
+export interface Supplier {
+  id: number;
+  name: string;
+  type: string;
+  taxCode: string | null;
+  contactName: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  status: 'ACTIVE' | 'INACTIVE';
+}
+
+export interface ReceiptLookups {
+  suppliers: Supplier[];
+  /** Admins who have confirmed a receipt. */
+  staff: { id: number; name: string }[];
+}
+
+/** A physical edition that can be added to a receipt, with what the supplier charged last time. */
+export interface ReceiptVariant {
+  id: number;
+  title: string;
+  sku: string;
+  isbn: string | null;
+  format: FormatType;
+  coverImageUrl: string | null;
+  coverPrice: number;
+  stock: number;
+  reserved: number;
+  lastUnitCost: number | null;
+  lastDiscount: number | null;
+}
+
+export interface StockReceiptRow {
+  id: number;
+  code: string;
+  supplierId: number;
+  supplierName: string;
+  purchaseType: PurchaseType;
+  status: ReceiptStatus;
+  totalCost: number;
+  lineCount: number;
+  quantity: number;
+  importedBy: string | null;
+  importedAt: string | null;
+  createdAt: string;
+}
+
+export interface StockReceiptItem {
+  id: number;
+  variantId: number;
+  title: string;
+  sku: string;
+  format: FormatType;
+  coverImageUrl: string | null;
+  quantity: number;
+  coverPrice: number;
+  discountPercentage: number;
+  unitCost: number;
+  amount: number;
+  currentStock: number;
+  /** Stock right after this receipt was confirmed (null while it is a draft or cancelled). */
+  balanceAfter: number | null;
+}
+
+export interface StockReceiptDetail {
+  id: number;
+  code: string;
+  supplier: Supplier;
+  purchaseType: PurchaseType;
+  status: ReceiptStatus;
+  totalCost: number;
+  note: string | null;
+  importedBy: string | null;
+  importedAt: string | null;
+  createdAt: string;
+  /** Content hash: sent back when saving or confirming, so a draft changed meanwhile is not overwritten. */
+  revision: string;
+  items: StockReceiptItem[];
+}
+
+export interface ReceiptLineInput {
+  variantId: number;
+  quantity: number;
+  coverPrice: number;
+  discountPercentage: number;
+  /** null = cover price less the discount. */
+  unitCost: number | null;
+}
+
+export interface ReceiptSaveInput {
+  supplierId: number;
+  purchaseType: PurchaseType;
+  note: string;
+  items: ReceiptLineInput[];
+  /** A UUID that makes saving safe to retry: the same key never creates a second receipt. */
+  requestKey: string;
+  /** Of the draft being edited (omitted when creating). */
+  revision?: string;
+  /** Confirm (receive the stock) right after saving. */
+  confirm: boolean;
+}
+
+/** Lists are "any of" (empty = all); sort = "created:desc,total:asc". */
+export interface ReceiptListQuery {
+  q: string;
+  status: ReceiptStatus[];
+  supplierId: number | null;
+  type: PurchaseType | '';
+  staffId: number | null;
+  dateBy: ReceiptDateField;
+  /** yyyy-MM-dd, inclusive. */
+  from: string;
+  to: string;
+  sort: string;
+  /** 0-based. */
+  page: number;
+}
