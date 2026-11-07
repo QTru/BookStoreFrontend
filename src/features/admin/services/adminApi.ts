@@ -14,6 +14,7 @@ import type {
   AdminOrderDetail,
   AdminOrderRow,
   AdminStats,
+  AdminSupplier,
   BookInput,
   BookListQuery,
   BookStatus,
@@ -26,15 +27,19 @@ import type {
   StatsQuery,
   StockReceiptDetail,
   StockReceiptRow,
+  SupplierInput,
+  SupplierListQuery,
   Usage,
   VariantInput,
 } from '@/types/admin.types';
 
-// Backend: controllers/admin/AdminCatalogController.java, AdminPeopleController.java and
-// AdminStockReceiptController.java (ADMIN only).
+// Backend: controllers/admin/AdminCatalogController.java, AdminPeopleController.java,
+// AdminSupplierController.java and AdminStockReceiptController.java (ADMIN only).
 
 const A = '/api/admin';
 const R = `${A}/stock-receipts`;
+// A supplier shows in the receipt form's choices, the list's filter and on its receipts.
+const SUPPLIER_CHANGES = ['AdminSupplier', 'AdminReceiptLookups', 'AdminReceipt'] as const;
 // A receipt changes stock: books (stock, low-stock list), the store's availability and its own lists.
 const RECEIPT_CHANGES = ['AdminReceipt', 'AdminReceiptLookups', 'AdminBook', 'Book', 'Catalogue'] as const;
 
@@ -140,6 +145,24 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: ['AdminAccount'],
     }),
 
+    // ==================== suppliers ====================
+    getAdminSuppliers: build.query<Page<AdminSupplier>, SupplierListQuery>({
+      query: (query) => ({ url: `${A}/suppliers`, params: params(query) }),
+      providesTags: ['AdminSupplier'],
+    }),
+    createSupplier: build.mutation<AdminSupplier, SupplierInput>({
+      query: (data) => ({ url: `${A}/suppliers`, method: 'POST', data }),
+      invalidatesTags: SUPPLIER_CHANGES,
+    }),
+    updateSupplier: build.mutation<AdminSupplier, SupplierInput & { id: number }>({
+      query: ({ id, ...data }) => ({ url: `${A}/suppliers/${id}`, method: 'PUT', data }),
+      invalidatesTags: SUPPLIER_CHANGES,
+    }),
+    deleteSupplier: build.mutation<void, number>({
+      query: (id) => ({ url: `${A}/suppliers/${id}`, method: 'DELETE' }),
+      invalidatesTags: SUPPLIER_CHANGES,
+    }),
+
     // ==================== orders ====================
     getAdminOrders: build.query<Page<AdminOrderRow>, OrderListQuery>({
       query: (query) => ({ url: `${A}/orders`, params: params(query) }),
@@ -213,6 +236,10 @@ export const {
   useGetAdminAccountQuery,
   useUpdateAccountMutation,
   useDeleteAccountMutation,
+  useGetAdminSuppliersQuery,
+  useCreateSupplierMutation,
+  useUpdateSupplierMutation,
+  useDeleteSupplierMutation,
   useGetAdminOrdersQuery,
   useGetAdminOrderCountsQuery,
   useGetAdminOrderQuery,

@@ -322,6 +322,52 @@ export interface StatsQuery {
   to: string;
 }
 
+// ==================== suppliers ====================
+// Mirrors dto/admin/AdminSupplierDto. A supplier with stock receipts cannot be deleted, only set to inactive.
+
+export type SupplierType = 'PUBLISHER' | 'DISTRIBUTOR' | 'WHOLESALER';
+export type SupplierStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface AdminSupplier {
+  id: number;
+  name: string;
+  type: SupplierType;
+  taxCode: string | null;
+  contactName: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  status: SupplierStatus;
+  /** Stock receipts of any status. */
+  receiptCount: number;
+  /** Of those, the drafts: they cannot be confirmed while the supplier is inactive. */
+  draftCount: number;
+  lastReceiptAt: string | null;
+  createdAt: string;
+  deletable: boolean;
+  blockedReasons: string[];
+}
+
+export interface SupplierInput {
+  name: string;
+  type: SupplierType;
+  taxCode: string;
+  contactName: string;
+  phone: string;
+  email: string;
+  address: string;
+  status: SupplierStatus;
+}
+
+export interface SupplierListQuery {
+  q: string;
+  type: SupplierType[];
+  status: SupplierStatus[];
+  usage: Usage;
+  sort: string;
+  page: number;
+}
+
 // ==================== stock receipts ====================
 // Mirrors dto/admin/AdminStockReceiptDto. Only a DRAFT receipt can be changed; confirming it adds the copies to
 // stock, after which the receipt is read only.
@@ -334,13 +380,13 @@ export type ReceiptDateField = 'created' | 'imported';
 export interface Supplier {
   id: number;
   name: string;
-  type: string;
+  type: SupplierType;
   taxCode: string | null;
   contactName: string | null;
   phone: string | null;
   email: string | null;
   address: string | null;
-  status: 'ACTIVE' | 'INACTIVE';
+  status: SupplierStatus;
 }
 
 export interface ReceiptLookups {

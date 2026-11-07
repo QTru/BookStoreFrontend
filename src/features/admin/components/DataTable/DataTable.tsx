@@ -78,7 +78,8 @@ export default function DataTable<T>({
   onSort,
 }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto rounded-lg bg-white ring-1 ring-charcoal/10">
+    // relative: the screen-reader-only (absolute) header cells stay inside this box instead of widening the page.
+    <div className="relative overflow-x-auto rounded-lg bg-white ring-1 ring-charcoal/10">
       <table className={`w-full min-w-[720px] text-left text-sm ${fetching ? 'opacity-60' : ''}`}>
         <caption className="sr-only">
           {caption}
