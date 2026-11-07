@@ -9,7 +9,19 @@ import { axiosBaseQuery } from './axiosBaseQuery';
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: axiosBaseQuery(),
-  tagTypes: ['Book', 'Catalogue', 'Reviews', 'Voucher', 'Address', 'Order'],
+  tagTypes: [
+    'Book',
+    'Catalogue',
+    'Reviews',
+    'Voucher',
+    'Address',
+    'Order',
+    'AdminBook',
+    'AdminCategory',
+    'AdminAccount',
+    'AdminOrder',
+    'AdminLookups',
+  ],
   keepUnusedDataFor: CACHE_LIFETIME_SEC,
   // Need setupListeners() in store/index.ts.
   refetchOnFocus: true,
