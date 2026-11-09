@@ -4,21 +4,21 @@ import type { QueryValue } from '@/services/api';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/toastSlice';
 import { buttonClass } from '@/features/admin/adminStyles';
-import { downloadExcel } from '@/features/admin/exportExcel';
+import { downloadFile } from '@/features/admin/download';
 
 /**
- * Downloads the screen's data as an Excel file. `params` are the screen's current filters and sort, so the
- * file holds everything that matches them (not just the page on screen).
+ * Downloads a file from the server: a list's Excel export (`params` are the screen's current filters and sort, so
+ * the file holds everything that matches them, not just the page on screen) or a document such as a receipt PDF.
  */
 export default function ExportButton({
   url,
-  params,
+  params = {},
   fileName,
   label = 'Export Excel',
   disabled = false,
 }: {
   url: string;
-  params: Record<string, QueryValue>;
+  params?: Record<string, QueryValue>;
   /** Used only when the server names no file. */
   fileName: string;
   label?: string;
@@ -31,7 +31,7 @@ export default function ExportButton({
   const run = async () => {
     setBusy(true);
     try {
-      await downloadExcel(token, url, params, fileName);
+      await downloadFile(token, url, params, fileName);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'The file could not be created.';
       dispatch(showToast({ tone: 'warning', message: `Export failed: ${message}` }));

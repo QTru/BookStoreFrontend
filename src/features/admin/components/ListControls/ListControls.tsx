@@ -185,11 +185,14 @@ export function FilterSelect<V extends string>({
   value,
   onChange,
   options,
+  selectClassName = '',
 }: {
   label: string;
   value: V;
   onChange: (value: V) => void;
   options: { value: V; label: string }[];
+  /** Extra classes for the select itself, e.g. "max-w-48" when the options are long names. */
+  selectClassName?: string;
 }) {
   const id = useId();
   return (
@@ -203,7 +206,7 @@ export function FilterSelect<V extends string>({
         onChange={(event) => onChange(event.target.value as V)}
         className={`rounded-md border bg-white px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent ${
           value ? 'border-forest/60 font-semibold text-forest' : 'border-charcoal/20'
-        }`}
+        } ${selectClassName}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -211,6 +214,49 @@ export function FilterSelect<V extends string>({
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+const dateInputClass =
+  'rounded-md border border-charcoal/20 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent';
+
+/** From / to dates (yyyy-MM-dd, both inclusive) of a list; each limits the other so the range cannot invert. */
+export function DateRange({
+  from,
+  to,
+  onChange,
+}: {
+  from: string;
+  to: string;
+  onChange: (range: { from: string; to: string }) => void;
+}) {
+  const fromId = useId();
+  const toId = useId();
+  return (
+    <div role="group" aria-label="Date range" className="flex items-center gap-1.5">
+      <label htmlFor={fromId} className="text-xs font-semibold text-charcoal/60">
+        From
+      </label>
+      <input
+        id={fromId}
+        type="date"
+        value={from}
+        max={to || undefined}
+        onChange={(event) => onChange({ from: event.target.value, to })}
+        className={dateInputClass}
+      />
+      <label htmlFor={toId} className="text-xs font-semibold text-charcoal/60">
+        to
+      </label>
+      <input
+        id={toId}
+        type="date"
+        value={to}
+        min={from || undefined}
+        onChange={(event) => onChange({ from, to: event.target.value })}
+        className={dateInputClass}
+      />
     </div>
   );
 }
