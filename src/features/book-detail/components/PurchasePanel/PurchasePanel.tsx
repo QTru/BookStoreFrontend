@@ -9,25 +9,26 @@ import { selectLineByVariant } from '@/features/cart/cartSlice';
 import { isSoldOut, maxQuantity } from '@/features/cart/cartRules';
 import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
 import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
+import { useWishlistToggle } from '@/features/wishlist/hooks/useWishlistToggle';
 import { isDigital } from '../../bookDetailLabels';
 import StockStatus from './StockStatus';
 
 interface PurchasePanelProps {
   variant: Variant;
+  bookId: number;
   slug: string;
   title: string;
-  // Placeholders until wishlist / sample reader exist.
-  onToggleWishlist: () => void;
+  // Placeholder until the sample reader exists.
   onReadSample: (variant: Variant) => void;
 }
 
 /** Price, stock and buy buttons for the selected edition. Remount (key) when the edition changes. */
-export default function PurchasePanel({ variant, slug, title, onToggleWishlist, onReadSample }: PurchasePanelProps) {
+export default function PurchasePanel({ variant, bookId, slug, title, onReadSample }: PurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
-  const [wishlisted, setWishlisted] = useState(false);
   const navigate = useNavigate();
   const addToCart = useAddToCart();
   const requireAuth = useRequireAuth();
+  const { wishlisted, toggle: toggleWishlist, isUpdating } = useWishlistToggle(bookId);
   const inCart = useAppSelector(selectLineByVariant(variant.id))?.quantity ?? 0;
   const digital = isDigital(variant);
   // Only in-stock copies are sold (no pre-orders): a sold-out edition cannot be added or bought.
@@ -81,15 +82,12 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
         </button>
         <button
           type="button"
-          onClick={() => {
-            // The wishlist belongs to an account: guests log in, then return to this book.
-            if (!requireAuth()) return;
-            setWishlisted((prev) => !prev);
-            onToggleWishlist();
-          }}
+          // The wishlist belongs to an account: guests log in, then return to this book.
+          onClick={() => void toggleWishlist()}
+          disabled={isUpdating}
           aria-pressed={wishlisted}
           aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="flex size-11 items-center justify-center rounded-md border border-charcoal/20 bg-white hover:border-accent hover:text-accent"
+          className="flex size-11 items-center justify-center rounded-md border border-charcoal/20 bg-white hover:border-accent hover:text-accent disabled:opacity-60"
         >
           <Heart size={20} className={wishlisted ? 'fill-accent text-accent' : ''} />
         </button>

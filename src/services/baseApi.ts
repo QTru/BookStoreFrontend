@@ -16,6 +16,7 @@ export const baseApi = createApi({
     'Voucher',
     'Address',
     'Order',
+    'Wishlist',
     'AdminBook',
     'AdminCategory',
     'AdminAccount',

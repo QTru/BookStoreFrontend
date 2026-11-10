@@ -10,6 +10,7 @@ import Register from '@/pages/Register/Register';
 import Account from '@/pages/Account/Account';
 import Orders from '@/pages/Orders/Orders';
 import OrderDetail from '@/pages/OrderDetail/OrderDetail';
+import Wishlist from '@/pages/Wishlist/Wishlist';
 import Checkout from '@/pages/Checkout/Checkout';
 import CheckoutPay from '@/pages/CheckoutPay/CheckoutPay';
 import AdminLayout from '@/components/layout/AdminLayout/AdminLayout';
@@ -69,6 +70,14 @@ export default function AppRoutes() {
           element={
             <ProtectedRoute>
               <Orders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="account/wishlist"
+          element={
+            <ProtectedRoute>
+              <Wishlist />
             </ProtectedRoute>
           }
         />
