@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Ban, BookOpenCheck, PackageX } from 'lucide-react';
 import ShipmentGroup, { ItemGroup } from '../ShipmentGroup/ShipmentGroup';
 import type { OrderDetail as Order } from '@/types/order.types';
@@ -28,9 +29,16 @@ export default function OrderItems({ order }: { order: Order }) {
           icon={<BookOpenCheck size={18} />}
           title="Digital items"
           meta={
-            digital[0]!.deliveryState === 'DELIVERED'
-              ? 'Available in your library'
-              : 'Added to your library once the payment goes through'
+            digital[0]!.deliveryState === 'DELIVERED' ? (
+              <>
+                Available in{' '}
+                <Link to="/account/library" className="font-semibold text-accent hover:underline">
+                  your library
+                </Link>
+              </>
+            ) : (
+              'Added to your library once the payment goes through'
+            )
           }
           items={digital}
         />
