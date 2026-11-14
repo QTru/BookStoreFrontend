@@ -1,7 +1,7 @@
 import type { Category, FacetOption, FormatType } from './catalogue.types';
 import type { AuthorRole, FileFormat } from './bookDetail.types';
 import type { Address } from './account.types';
-import type { OrderDetail, OrderStatus, PaymentMethod, PaymentStatus } from './order.types';
+import type { OrderDetail, OrderStatus, PaymentMethod, PaymentStatus, ShipmentStatus } from './order.types';
 
 // Mirrors the backend records in dto/admin/ (AdminBookDto, AdminCategoryDto, AdminAccountDto, AdminOrderDto,
 // AdminMiscDto). Lists come back as Page<T> (catalogue.types), 20 rows a page, page numbers 0-based.
@@ -494,4 +494,77 @@ export interface ReceiptListQuery {
   sort: string;
   /** 0-based. */
   page: number;
+}
+
+// ==================== shipments ====================
+// Mirrors dto/admin/AdminShipmentDto. A package goes forward only: PREPARING, SHIPPED (a carrier is required),
+// DELIVERED. Only a package still being prepared can be deleted.
+
+export interface AdminShipment {
+  id: number;
+  orderCode: string;
+  orderStatus: OrderStatus;
+  customerName: string;
+  status: ShipmentStatus;
+  carrier: string | null;
+  trackingCode: string | null;
+  itemCount: number;
+  totalQuantity: number;
+  province: string | null;
+  createdAt: string;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  deletable: boolean;
+}
+
+export interface ShipmentItem {
+  id: number;
+  productTitle: string;
+  sku: string;
+  formatType: FormatType;
+  quantity: number;
+}
+
+export interface AdminShipmentDetail {
+  shipment: AdminShipment;
+  customerEmail: string;
+  recipientName: string | null;
+  recipientPhone: string | null;
+  address: string;
+  items: ShipmentItem[];
+}
+
+export interface ShipmentListQuery {
+  q: string;
+  status: ShipmentStatus[];
+  carrier: string;
+  /** Default (empty): newest first. */
+  sort: string;
+  page: number;
+}
+
+export type ShipmentCounts = Record<ShipmentStatus | 'ALL', number>;
+
+export interface ShipmentCreateInput {
+  orderCode: string;
+  itemIds: number[];
+}
+
+/** Blank clears the carrier / tracking code. */
+export interface ShipmentUpdateInput {
+  carrier: string;
+  trackingCode: string;
+}
+
+export interface ShipmentStatusInput {
+  status: ShipmentStatus;
+  carrier?: string;
+  trackingCode?: string;
+}
+
+/** Result of "Confirm all": what was confirmed, and the orders left pending with why. */
+export interface ConfirmAllResult {
+  confirmed: number;
+  shipmentsCreated: number;
+  skipped: { orderCode: string; reason: string }[];
 }

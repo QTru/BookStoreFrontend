@@ -8,6 +8,7 @@ import {
   Library,
   LogOut,
   Menu,
+  PackageCheck,
   Receipt,
   Store,
   Truck,
@@ -27,6 +28,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/admin/categories', label: 'Categories', icon: FolderTree },
   { to: '/admin/accounts', label: 'Accounts', icon: Users },
   { to: '/admin/orders', label: 'Orders', icon: Receipt },
+  { to: '/admin/shipments', label: 'Shipments', icon: PackageCheck },
   { to: '/admin/suppliers', label: 'Suppliers', icon: Truck },
   { to: '/admin/stock-receipts', label: 'Stock receipts', icon: PackageOpen },
 ];
