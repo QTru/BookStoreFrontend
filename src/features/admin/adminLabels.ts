@@ -8,6 +8,7 @@ import type {
   SupplierType,
   Usage,
 } from '@/types/admin.types';
+import type { ShipmentStatus } from '@/types/order.types';
 
 export const BOOK_STATUS: Record<BookStatus, { label: string; badge: string }> = {
   ACTIVE: { label: 'Active', badge: 'bg-forest/10 text-forest' },
@@ -52,4 +53,11 @@ export const SUPPLIER_STATUS: Record<SupplierStatus, { label: string; badge: str
 export const PURCHASE_TYPE: Record<PurchaseType, string> = {
   OUTRIGHT: 'Outright purchase',
   CONSIGNMENT: 'Consignment',
+};
+
+/** Package status: label and badge. */
+export const SHIPMENT_BADGE: Record<ShipmentStatus, { label: string; badge: string }> = {
+  PREPARING: { label: 'Preparing', badge: 'bg-amber-100 text-amber-800' },
+  SHIPPED: { label: 'Shipped', badge: 'bg-indigo-100 text-indigo-800' },
+  DELIVERED: { label: 'Delivered', badge: 'bg-forest/10 text-forest' },
 };

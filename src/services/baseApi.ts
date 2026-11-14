@@ -23,6 +23,7 @@ export const baseApi = createApi({
     'AdminAccount',
     'AdminSupplier',
     'AdminOrder',
+    'AdminShipment',
     'AdminLookups',
     'AdminReceipt',
     'AdminReceiptLookups',
