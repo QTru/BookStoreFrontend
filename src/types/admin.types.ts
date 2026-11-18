@@ -1,7 +1,14 @@
 import type { Category, FacetOption, FormatType } from './catalogue.types';
 import type { AuthorRole, FileFormat } from './bookDetail.types';
 import type { Address } from './account.types';
-import type { OrderDetail, OrderStatus, PaymentMethod, PaymentStatus, ShipmentStatus } from './order.types';
+import type {
+  OrderDetail,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+  RefundStatus,
+  ShipmentStatus,
+} from './order.types';
 
 // Mirrors the backend records in dto/admin/ (AdminBookDto, AdminCategoryDto, AdminAccountDto, AdminOrderDto,
 // AdminMiscDto). Lists come back as Page<T> (catalogue.types), 20 rows a page, page numbers 0-based.
@@ -567,4 +574,63 @@ export interface ConfirmAllResult {
   confirmed: number;
   shipmentsCreated: number;
   skipped: { orderCode: string; reason: string }[];
+}
+
+// ==================== returns ====================
+// Mirrors dto/admin/AdminReturnDto. REQUESTED goes to APPROVED or REJECTED; APPROVED goes to REFUNDED once the books
+// arrive (each printed line is restocked or discarded; e-book access is withdrawn). The state only moves forward.
+
+export type RestockAction = 'RESTOCK' | 'DISCARD' | 'NONE';
+
+export interface AdminReturn {
+  id: number;
+  orderCode: string;
+  customerName: string;
+  status: RefundStatus;
+  /** Label of the customer's reason. */
+  reason: string;
+  itemCount: number;
+  totalQuantity: number;
+  /** Paid back once the request is refunded (shipping not included). */
+  amount: number;
+  requestedAt: string;
+  resolvedAt: string | null;
+  /** Admin who rejected it or refunded it. */
+  resolvedBy: string | null;
+}
+
+export interface AdminReturnItem {
+  /** Id of the refund line (not of the order line). */
+  id: number;
+  orderItemId: number;
+  productTitle: string;
+  sku: string;
+  formatType: FormatType;
+  quantity: number;
+  amount: number;
+  /** NONE until the books are received back (and for e-books). */
+  restockAction: RestockAction;
+}
+
+export interface AdminReturnDetail {
+  request: AdminReturn;
+  customerEmail: string;
+  note: string | null;
+  orderCompletedAt: string | null;
+  items: AdminReturnItem[];
+}
+
+export interface ReturnListQuery {
+  q: string;
+  status: RefundStatus[];
+  /** Default (empty): newest first. */
+  sort: string;
+  page: number;
+}
+
+export type ReturnCounts = Record<RefundStatus | 'ALL', number>;
+
+/** What to do with every printed line when the books are received. */
+export interface ReturnRefundInput {
+  items: { refundItemId: number; action: Exclude<RestockAction, 'NONE'> }[];
 }
