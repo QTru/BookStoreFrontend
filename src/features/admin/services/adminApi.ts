@@ -13,6 +13,8 @@ import type {
   AdminLookups,
   AdminOrderDetail,
   AdminOrderRow,
+  AdminReturn,
+  AdminReturnDetail,
   AdminShipment,
   AdminShipmentDetail,
   AdminStats,
@@ -27,6 +29,9 @@ import type {
   ReceiptLookups,
   ReceiptSaveInput,
   ReceiptVariant,
+  ReturnCounts,
+  ReturnListQuery,
+  ReturnRefundInput,
   ShipmentCounts,
   ShipmentCreateInput,
   ShipmentItem,
@@ -48,6 +53,7 @@ import type {
 const A = '/api/admin';
 const R = `${A}/stock-receipts`;
 const S = `${A}/shipments`;
+const RT = `${A}/returns`;
 // Confirming an order opens its package; a package moving on changes the order, the stock and the customer's view.
 const ORDER_CONFIRMED = ['AdminOrder', 'AdminShipment', 'Order'] as const;
 const SHIPMENT_CHANGES = ['AdminShipment', 'AdminOrder', 'Order', 'AdminBook', 'Book', 'Catalogue'] as const;
@@ -237,6 +243,33 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: ['AdminShipment', 'AdminOrder', 'Order'],
     }),
 
+    // ==================== returns ====================
+    getAdminReturns: build.query<Page<AdminReturn>, ReturnListQuery>({
+      query: (query) => ({ url: RT, params: params(query) }),
+      providesTags: ['AdminReturn'],
+    }),
+    getAdminReturnCounts: build.query<ReturnCounts, Pick<ReturnListQuery, 'q'>>({
+      query: (query) => ({ url: `${RT}/counts`, params: params(query) }),
+      providesTags: ['AdminReturn'],
+    }),
+    getAdminReturn: build.query<AdminReturnDetail, number>({
+      query: (id) => `${RT}/${id}`,
+      providesTags: ['AdminReturn'],
+    }),
+    approveReturn: build.mutation<AdminReturnDetail, number>({
+      query: (id) => ({ url: `${RT}/${id}/approve`, method: 'POST' }),
+      invalidatesTags: ['AdminReturn', 'Order', 'AdminOrder'],
+    }),
+    rejectReturn: build.mutation<AdminReturnDetail, number>({
+      query: (id) => ({ url: `${RT}/${id}/reject`, method: 'POST' }),
+      invalidatesTags: ['AdminReturn', 'Order', 'AdminOrder'],
+    }),
+    // Refunding changes stock (restocked copies) and withdraws e-book access.
+    refundReturn: build.mutation<AdminReturnDetail, ReturnRefundInput & { id: number }>({
+      query: ({ id, ...data }) => ({ url: `${RT}/${id}/refund`, method: 'POST', data }),
+      invalidatesTags: ['AdminReturn', 'Order', 'AdminOrder', 'AdminBook', 'Book', 'Catalogue', 'Library'],
+    }),
+
     // ==================== stock receipts ====================
     getAdminReceipts: build.query<Page<StockReceiptRow>, ReceiptListQuery>({
       query: (query) => ({ url: R, params: params(query) }),
@@ -305,6 +338,12 @@ export const {
   useGetAdminOrderQuery,
   useConfirmOrderMutation,
   useConfirmAllOrdersMutation,
+  useGetAdminReturnsQuery,
+  useGetAdminReturnCountsQuery,
+  useGetAdminReturnQuery,
+  useApproveReturnMutation,
+  useRejectReturnMutation,
+  useRefundReturnMutation,
   useGetAdminShipmentsQuery,
   useGetAdminShipmentCountsQuery,
   useGetAdminShipmentQuery,

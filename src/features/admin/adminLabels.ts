@@ -8,7 +8,7 @@ import type {
   SupplierType,
   Usage,
 } from '@/types/admin.types';
-import type { ShipmentStatus } from '@/types/order.types';
+import type { RefundStatus, ShipmentStatus } from '@/types/order.types';
 
 export const BOOK_STATUS: Record<BookStatus, { label: string; badge: string }> = {
   ACTIVE: { label: 'Active', badge: 'bg-forest/10 text-forest' },
@@ -60,4 +60,12 @@ export const SHIPMENT_BADGE: Record<ShipmentStatus, { label: string; badge: stri
   PREPARING: { label: 'Preparing', badge: 'bg-amber-100 text-amber-800' },
   SHIPPED: { label: 'Shipped', badge: 'bg-indigo-100 text-indigo-800' },
   DELIVERED: { label: 'Delivered', badge: 'bg-forest/10 text-forest' },
+};
+
+/** Return request status: label and badge. */
+export const RETURN_BADGE: Record<RefundStatus, { label: string; badge: string }> = {
+  REQUESTED: { label: 'Requested', badge: 'bg-amber-100 text-amber-800' },
+  APPROVED: { label: 'Approved', badge: 'bg-sky-100 text-sky-800' },
+  REJECTED: { label: 'Rejected', badge: 'bg-charcoal/10 text-charcoal/70' },
+  REFUNDED: { label: 'Refunded', badge: 'bg-forest/10 text-forest' },
 };
