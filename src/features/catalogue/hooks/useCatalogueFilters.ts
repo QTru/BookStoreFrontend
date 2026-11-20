@@ -4,7 +4,19 @@ import type { CatalogueQuery, FormatType, SortOption } from '@/types/catalogue.t
 
 export const PAGE_SIZES = [12, 24, 48] as const;
 const DEFAULT_SIZE = PAGE_SIZES[0];
-const SORTS: SortOption[] = ['newest', 'price_asc', 'price_desc', 'rating', 'title', 'bestselling', 'discount'];
+const SORTS: SortOption[] = [
+  'relevance',
+  'newest',
+  'price_asc',
+  'price_desc',
+  'rating',
+  'title',
+  'bestselling',
+  'discount',
+];
+
+/** With a search text the best match comes first; without one there is nothing to rank by. */
+const defaultSort = (q: string): SortOption => (q.trim() ? 'relevance' : 'newest');
 const FORMATS: FormatType[] = ['PAPERBACK', 'HARDCOVER', 'EBOOK', 'AUDIOBOOK'];
 
 export type FilterPatch = Partial<Omit<CatalogueQuery, 'page'>>;
@@ -22,12 +34,13 @@ const parseNumber = (value: string | null) => {
 };
 
 function parseQuery(params: URLSearchParams): CatalogueQuery {
+  const q = params.get('q') ?? '';
   const sort = params.get('sort') as SortOption;
   const size = Number(params.get('size'));
   const page = Number(params.get('page'));
 
   return {
-    q: params.get('q') ?? '',
+    q,
     categoryIds: parseIds(params.get('cat')),
     minPrice: parseNumber(params.get('min')),
     maxPrice: parseNumber(params.get('max')),
@@ -37,7 +50,7 @@ function parseQuery(params: URLSearchParams): CatalogueQuery {
     inStockOnly: params.get('inStock') === '1',
     onSaleOnly: params.get('sale') === '1',
     language: params.get('lang') || null,
-    sort: SORTS.includes(sort) ? sort : 'newest',
+    sort: SORTS.includes(sort) && (sort !== 'relevance' || q.trim()) ? sort : defaultSort(q),
     page: Number.isInteger(page) && page > 0 ? page : 1,
     size: (PAGE_SIZES as readonly number[]).includes(size) ? size : DEFAULT_SIZE,
   };
@@ -59,7 +72,7 @@ function toParams(query: CatalogueQuery): URLSearchParams {
   set('inStock', query.inStockOnly ? '1' : null);
   set('sale', query.onSaleOnly ? '1' : null);
   set('lang', query.language);
-  set('sort', query.sort === 'newest' ? null : query.sort);
+  set('sort', query.sort === defaultSort(query.q) ? null : query.sort);
   set('page', query.page > 1 ? String(query.page) : null);
   set('size', query.size === DEFAULT_SIZE ? null : String(query.size));
   return params;

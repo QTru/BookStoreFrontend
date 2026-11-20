@@ -1,7 +1,9 @@
 // Mirrors the backend enum models/enums/FormatType.java.
 export type FormatType = 'PAPERBACK' | 'HARDCOVER' | 'EBOOK' | 'AUDIOBOOK';
 
-export type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'title' | 'bestselling' | 'discount';
+/** 'relevance' (best match first) only makes sense with a search text; it is the default then. */
+export type SortOption =
+  'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'title' | 'bestselling' | 'discount';
 
 export interface Category {
   id: number;
@@ -52,6 +54,16 @@ export interface BookSummary {
   reviewCount: number;
   inStock: boolean;
   createdAt: string;
+}
+
+/** Response of GET /api/catalogue/suggest: dto/catalogue/SearchSuggestResponse.java. */
+export interface SearchSuggestions {
+  /** Best matches first. */
+  books: BookSummary[];
+  /** Authors whose name matches. */
+  authors: FacetOption[];
+  /** Matching books in all (capped by the server). */
+  totalBooks: number;
 }
 
 export interface CatalogueQuery {

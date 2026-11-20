@@ -1,6 +1,6 @@
 import { baseApi } from '@/services/baseApi';
 import { FILTERS_CACHE_SEC } from '@/config/env';
-import type { BookSummary, CatalogueFilters, CatalogueQuery, Page } from '@/types/catalogue.types';
+import type { BookSummary, CatalogueFilters, CatalogueQuery, Page, SearchSuggestions } from '@/types/catalogue.types';
 
 // Backend: BookStoreBackend controllers/CatalogueController.java
 
@@ -10,6 +10,12 @@ export const catalogueApi = baseApi.injectEndpoints({
     getCatalogueFilters: build.query<CatalogueFilters, void>({
       query: () => '/api/catalogue/filters',
       keepUnusedDataFor: FILTERS_CACHE_SEC,
+    }),
+
+    /** Drop-down of the search bar: best matching books and authors for the text typed so far. */
+    suggestBooks: build.query<SearchSuggestions, { q: string; limit?: number }>({
+      query: ({ q, limit }) => ({ url: '/api/catalogue/suggest', params: { q: q.trim(), limit } }),
+      keepUnusedDataFor: 60,
     }),
 
     /** One page of books. The URL uses 1-based pages; the API is 0-based like Spring. */
@@ -37,4 +43,4 @@ export const catalogueApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetCatalogueFiltersQuery, useSearchBooksQuery } = catalogueApi;
+export const { useGetCatalogueFiltersQuery, useSearchBooksQuery, useSuggestBooksQuery } = catalogueApi;
