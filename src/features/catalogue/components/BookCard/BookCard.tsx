@@ -6,24 +6,34 @@ import StarRating from '@/components/common/StarRating/StarRating';
 import type { BookSummary } from '@/types/catalogue.types';
 import { formatCurrency } from '@/utils/formatCurrency';
 import FormatPicker from '@/features/cart/components/FormatPicker/FormatPicker';
+import { trackClick, useImpression } from '@/features/tracking';
 import { FORMAT_LABELS } from '../../catalogueLabels';
 
 interface BookCardProps {
   book: BookSummary;
+  /** Where the card is shown (home shelf, search, related, ...) and its rank there: reported with its impression and click. */
+  surface?: string;
+  position?: number;
+  /** The recommendation list the card belongs to (the recommender sets it). */
+  requestId?: string;
 }
 
 const formatAuthors = (authors: string[]) =>
   authors.length <= 2 ? authors.join(', ') : `${authors.slice(0, 2).join(', ')} +${authors.length - 2}`;
 
-export default function BookCard({ book }: BookCardProps) {
+export default function BookCard({ book, surface = 'other', position, requestId }: BookCardProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closePicker = useCallback(() => setPickerOpen(false), []);
+  const impressionRef = useImpression<HTMLElement>(book.id, surface, position, requestId);
   const discountPercent =
     book.minSalePrice < book.minCoverPrice ? Math.round((1 - book.minSalePrice / book.minCoverPrice) * 100) : 0;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-charcoal/5 transition-shadow hover:shadow-md">
+    <article
+      ref={impressionRef}
+      className="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-charcoal/5 transition-shadow hover:shadow-md"
+    >
       <BookCover src={book.coverImageUrl} title={book.title} imageClassName="group-hover:scale-105">
         {discountPercent > 0 && (
           <span className="absolute left-2 top-2 rounded bg-accent px-1.5 py-0.5 text-xs font-bold text-white">
@@ -35,7 +45,12 @@ export default function BookCard({ book }: BookCardProps) {
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="line-clamp-2 font-serif font-bold leading-snug">
           {/* The whole card is clickable; the cart button sits above this link. */}
-          <Link to={`/books/${book.slug}`} className="after:absolute after:inset-0 hover:text-accent">
+          <Link
+            to={`/books/${book.slug}`}
+            onClick={() => trackClick(book.id, surface, position, requestId)}
+            onAuxClick={() => trackClick(book.id, surface, position, requestId)}
+            className="after:absolute after:inset-0 hover:text-accent"
+          >
             {book.title}
           </Link>
         </h3>

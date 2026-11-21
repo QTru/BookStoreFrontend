@@ -13,6 +13,7 @@ import {
 } from '@/features/cart/cartStorage';
 import { authReducer, loggedIn, logout } from '@/features/auth/authSlice';
 import { AUTH_STORAGE_KEY, loadAuth, parseSession, saveAuth } from '@/features/auth/authStorage';
+import { configureTracker } from '@/features/tracking';
 import { toastReducer } from './slices/toastSlice';
 
 const auth = loadAuth();
@@ -37,6 +38,12 @@ export const store = configureStore({
 
 // Enables refetchOnFocus / refetchOnReconnect.
 setupListeners(store.dispatch);
+
+// The behaviour tracker sends the token of whoever is signed in; admins are not tracked.
+configureTracker(() => {
+  const { token, user } = store.getState().auth;
+  return { token, isAdmin: user?.role === 'ADMIN' };
+});
 
 // Save the guest cart whenever it changes (Immer gives a new array only on change). Signed in, the
 // cart lives on the server (features/cart/cartSync.ts) and localStorage is left alone.

@@ -7,6 +7,7 @@ import PdfReader from '@/features/library/components/PdfReader/PdfReader';
 import { useGetLibraryQuery, useSaveReadingProgressMutation } from '@/features/library/services/libraryApi';
 import { fetchFile, libraryContentPath, samplePath } from '@/features/library/services/libraryFiles';
 import { toQueryError } from '@/services/axiosBaseQuery';
+import { useReadingSession } from '@/features/tracking';
 
 const SAVE_DELAY_MS = 1500;
 
@@ -34,6 +35,7 @@ export default function Reader({ mode }: { mode: 'library' | 'sample' }) {
   const [data, setData] = useState<ArrayBuffer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saveProgress] = useSaveReadingProgressMutation();
+  const noteReadingPage = useReadingSession(variantId, sample);
 
   // Fetch the file. A sample needs no token.
   useEffect(() => {
@@ -70,12 +72,13 @@ export default function Reader({ mode }: { mode: 'library' | 'sample' }) {
   }, [sample, saveProgress, variantId]);
   const onPageChange = useCallback(
     (page: number, total: number) => {
+      noteReadingPage(page, total);
       latest.current = { page, total };
       if (saved.current === null) saved.current = page; // opening is not reading
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(flush, SAVE_DELAY_MS);
     },
-    [flush],
+    [flush, noteReadingPage],
   );
   useEffect(() => flush, [flush]);
 

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import BookCard from '@/features/catalogue/components/BookCard/BookCard';
 import BookCardSkeleton from '@/features/catalogue/components/BookCard/BookCardSkeleton';
 import type { BookSummary } from '@/types/catalogue.types';
+import { toSurface } from '@/features/tracking';
 import { useDragScroll } from '../../hooks/useDragScroll';
 
 interface BookShelfProps {
@@ -66,10 +67,10 @@ export default function BookShelf({ title, books, loading, error, onRetry, viewA
                   <BookCardSkeleton />
                 </li>
               ))
-            : books.map((book) => (
+            : books.map((book, index) => (
                 // grid: the card fills the item, so every card in the row has the same height.
                 <li key={book.id} className={`${ITEM_CLASS} grid`}>
-                  <BookCard book={book} />
+                  <BookCard book={book} surface={toSurface(`shelf ${title}`)} position={index} />
                 </li>
               ))}
         </ul>

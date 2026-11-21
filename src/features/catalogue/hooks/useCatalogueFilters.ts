@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { CatalogueQuery, FormatType, SortOption } from '@/types/catalogue.types';
+import { trackCatalogueChange } from '@/features/tracking';
 
 export const PAGE_SIZES = [12, 24, 48] as const;
 const DEFAULT_SIZE = PAGE_SIZES[0];
@@ -95,7 +96,10 @@ export function useCatalogueFilters() {
 
   // Any filter change goes back to page 1.
   const updateFilters = useCallback(
-    (patch: FilterPatch) => setSearchParams(toParams({ ...query, ...patch, page: 1 })),
+    (patch: FilterPatch) => {
+      trackCatalogueChange(query, patch);
+      setSearchParams(toParams({ ...query, ...patch, page: 1 }));
+    },
     [query, setSearchParams],
   );
 
