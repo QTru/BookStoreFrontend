@@ -13,6 +13,8 @@ import DetailTabs from '@/features/book-detail/components/DetailTabs/DetailTabs'
 import SpecsTab from '@/features/book-detail/components/SpecsTab/SpecsTab';
 import ReviewsTab from '@/features/book-detail/components/ReviewsTab/ReviewsTab';
 import RelatedBooks from '@/features/book-detail/components/RelatedBooks/RelatedBooks';
+import { SimilarBooksShelf } from '@/features/recommendations';
+import { useDwell } from '@/features/tracking';
 
 export default function BookDetail() {
   const { slug = '' } = useParams();
@@ -33,7 +35,10 @@ export default function BookDetail() {
         <BookX size={48} className="text-charcoal/30" />
         <h1 className="font-serif text-3xl font-bold">Book not found</h1>
         <p className="text-charcoal/60">This book does not exist or is no longer for sale.</p>
-        <Link to="/catalogue" className="mt-2 rounded-md bg-accent px-5 py-2.5 font-semibold text-white hover:opacity-90">
+        <Link
+          to="/catalogue"
+          className="mt-2 rounded-md bg-accent px-5 py-2.5 font-semibold text-white hover:opacity-90"
+        >
           Browse the catalogue
         </Link>
       </section>
@@ -64,11 +69,11 @@ function BookDetailView({ book }: { book: BookDetailData }) {
   const [activeTab, setActiveTab] = useState('description');
   const tabsRef = useRef<HTMLDivElement>(null);
   const related = useGetRelatedBooksQuery(book.slug);
+  useDwell(book.id);
 
   // Selected edition lives in ?variant= so the link can be shared.
   const requestedId = Number(searchParams.get('variant'));
-  const variant: Variant | undefined =
-    book.variants.find((v) => v.id === requestedId) ?? defaultVariant(book.variants);
+  const variant: Variant | undefined = book.variants.find((v) => v.id === requestedId) ?? defaultVariant(book.variants);
 
   const selectVariant = (next: Variant) =>
     setSearchParams(
@@ -131,13 +136,7 @@ function BookDetailView({ book }: { book: BookDetailData }) {
 
           <VariantSelector variants={book.variants} selectedId={variant.id} onSelect={selectVariant} />
 
-          <PurchasePanel
-            key={variant.id}
-            variant={variant}
-            bookId={book.id}
-            slug={book.slug}
-            title={book.title}
-          />
+          <PurchasePanel key={variant.id} variant={variant} bookId={book.id} slug={book.slug} title={book.title} />
         </div>
       </div>
 
@@ -163,6 +162,10 @@ function BookDetailView({ book }: { book: BookDetailData }) {
             },
           ]}
         />
+      </div>
+
+      <div className="mt-10 empty:hidden">
+        <SimilarBooksShelf slug={book.slug} />
       </div>
 
       {related.data && (

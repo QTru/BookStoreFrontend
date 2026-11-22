@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '@/config/env';
+import { getAnonymousId, getSessionId } from '@/utils/clientIds';
 
 /** Error returned by the backend (Spring ProblemDetail) or a network failure. */
 export class ApiError extends Error {
@@ -41,6 +42,13 @@ const api = axios.create({
   baseURL: API_BASE_URL,
   headers: { Accept: 'application/json' },
   paramsSerializer: { serialize: (params) => serializeParams(params as Record<string, QueryValue>) },
+});
+
+// Which browser and tab the request came from (the behaviour log is keyed by them; see features/tracking).
+api.interceptors.request.use((config) => {
+  config.headers.set('X-Anonymous-Id', getAnonymousId());
+  config.headers.set('X-Session-Id', getSessionId());
+  return config;
 });
 
 /** Turns an axios failure into an ApiError (status 0 = server unreachable). */

@@ -5,6 +5,7 @@ import HeroSection from '@/features/home/components/HeroSection/HeroSection';
 import ServicePerks from '@/features/home/components/ServicePerks/ServicePerks';
 import BookShelf from '@/features/home/components/BookShelf/BookShelf';
 import CategoryGrid from '@/features/home/components/CategoryGrid/CategoryGrid';
+import { ForYouShelf } from '@/features/recommendations';
 
 type CatalogueView = ReturnType<typeof catalogueLink>;
 
@@ -40,6 +41,7 @@ export default function Home() {
     <div className="space-y-12">
       <HeroSection featured={bestsellers?.content ?? []} />
       <ServicePerks />
+      <ForYouShelf />
       <CatalogueShelf title="Bestsellers" shelf={SHELVES.bestsellers} />
       <CategoryGrid categories={categories} />
       <CatalogueShelf title="New arrivals" shelf={SHELVES.newArrivals} />

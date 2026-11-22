@@ -14,8 +14,8 @@ export default function RelatedBooks({ title, books }: RelatedBooksProps) {
     <section className="mt-10">
       <h2 className="mb-4 font-serif text-2xl font-bold">{title}</h2>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {books.map((book) => (
-          <BookCard key={book.id} book={book} />
+        {books.map((book, index) => (
+          <BookCard key={book.id} book={book} surface="related" position={index} />
         ))}
       </div>
     </section>

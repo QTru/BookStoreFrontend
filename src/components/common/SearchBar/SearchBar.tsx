@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BookOpen, Loader2, Search, UserRound } from 'lucide-react';
 import { catalogueLink } from '@/features/catalogue/hooks/useCatalogueFilters';
 import { useSuggestBooksQuery } from '@/features/catalogue/services/catalogueApi';
+import { trackClick, trackSearch } from '@/features/tracking';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 interface SearchBarProps {
@@ -75,10 +76,20 @@ export default function SearchBar({ variant = 'header' }: SearchBarProps) {
     navigate(to);
   };
 
+  // Picking a suggestion: an author starts a search by author, a book is opened (a click on a suggestion).
+  const goOption = (index: number) => {
+    if (index < authors.length) trackSearch(text, 'suggest-author', { authorId: authors[index].id });
+    else trackClick(books[index - authors.length].id, 'suggest', index - authors.length);
+    go(options[index].to);
+  };
+
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (activeIndex >= 0) return go(options[activeIndex].to);
-    if (text) go(catalogueLink({ q: text }).to);
+    if (activeIndex >= 0) return goOption(activeIndex);
+    if (text) {
+      trackSearch(text, 'submit');
+      go(catalogueLink({ q: text }).to);
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -142,7 +153,7 @@ export default function SearchBar({ variant = 'header' }: SearchBarProps) {
                 role="option"
                 aria-selected={activeIndex === i}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => go(options[i].to)}
+                onClick={() => goOption(i)}
                 onMouseEnter={() => setActive(i)}
                 className={`flex cursor-pointer items-center gap-3 px-3 py-2 text-sm ${activeIndex === i ? 'bg-forest/10' : ''}`}
               >
@@ -164,7 +175,7 @@ export default function SearchBar({ variant = 'header' }: SearchBarProps) {
                   role="option"
                   aria-selected={activeIndex === i}
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => go(options[i].to)}
+                  onClick={() => goOption(i)}
                   onMouseEnter={() => setActive(i)}
                   className={`flex cursor-pointer items-center gap-3 px-3 py-2 text-sm ${activeIndex === i ? 'bg-forest/10' : ''}`}
                 >
@@ -203,7 +214,10 @@ export default function SearchBar({ variant = 'header' }: SearchBarProps) {
             <button
               type="button"
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => go(allResults)}
+              onClick={() => {
+                trackSearch(typed, 'all');
+                go(allResults);
+              }}
               className="flex w-full items-center gap-2 border-t border-charcoal/10 px-4 py-2.5 text-left text-sm font-semibold text-forest hover:bg-forest/5"
             >
               <BookOpen size={16} />
