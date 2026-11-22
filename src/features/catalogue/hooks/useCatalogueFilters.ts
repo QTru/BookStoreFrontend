@@ -85,6 +85,8 @@ function toParams(query: CatalogueQuery): URLSearchParams {
  */
 export function catalogueLink(patch: FilterPatch = {}): { to: string; query: CatalogueQuery } {
   const query = { ...parseQuery(new URLSearchParams()), ...patch };
+  // The default order depends on the search text: without a sort of its own, a keyword link is ranked by relevance.
+  if (patch.sort === undefined) query.sort = defaultSort(query.q);
   const search = toParams(query).toString();
   return { to: search ? `/catalogue?${search}` : '/catalogue', query };
 }
