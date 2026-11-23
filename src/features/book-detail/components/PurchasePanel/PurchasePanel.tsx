@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { BookOpenText, Heart, ShoppingCart } from 'lucide-react';
+import { BookOpenText, CalendarClock, Heart, ShoppingCart } from 'lucide-react';
 import type { Variant } from '@/types/bookDetail.types';
 import { formatCurrency } from '@/utils/formatCurrency';
-import { isDigital } from '../../bookDetailLabels';
+import { MAX_PREORDER_QUANTITY, isDigital } from '../../bookDetailLabels';
 import StockStatus from './StockStatus';
 import QuantityStepper from './QuantityStepper';
 
@@ -20,6 +20,8 @@ export default function PurchasePanel({ variant, onAddToCart, onBuyNow, onToggle
   const [quantity, setQuantity] = useState(1);
   const [wishlisted, setWishlisted] = useState(false);
   const digital = isDigital(variant);
+  // Out-of-stock physical editions are sold as pre-orders instead of being blocked.
+  const preorder = !variant.inStock;
   const discountPercent =
     variant.salePrice < variant.coverPrice ? Math.round((1 - variant.salePrice / variant.coverPrice) * 100) : 0;
 
@@ -41,27 +43,24 @@ export default function PurchasePanel({ variant, onAddToCart, onBuyNow, onToggle
         {!digital && (
           <QuantityStepper
             value={quantity}
-            max={variant.availableQuantity ?? 1}
+            max={preorder ? MAX_PREORDER_QUANTITY : (variant.availableQuantity ?? 1)}
             onChange={setQuantity}
-            disabled={!variant.inStock}
           />
         )}
         <button
           type="button"
           onClick={() => onAddToCart(variant, quantity)}
-          disabled={!variant.inStock}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-forest px-5 font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:bg-charcoal/20 disabled:text-charcoal/50 sm:flex-none"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-forest px-5 font-semibold text-paper hover:opacity-90 sm:flex-none"
         >
-          <ShoppingCart size={18} />
-          {variant.inStock ? 'Add to cart' : 'Out of stock'}
+          {preorder ? <CalendarClock size={18} /> : <ShoppingCart size={18} />}
+          {preorder ? 'Add to cart (Pre-order)' : 'Add to cart'}
         </button>
         <button
           type="button"
           onClick={() => onBuyNow(variant, quantity)}
-          disabled={!variant.inStock}
-          className="flex h-11 flex-1 items-center justify-center rounded-md bg-accent px-5 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+          className="flex h-11 flex-1 items-center justify-center rounded-md bg-accent px-5 font-semibold text-white hover:opacity-90 sm:flex-none"
         >
-          Buy now
+          {preorder ? 'Pre-order now' : 'Buy now'}
         </button>
         <button
           type="button"
