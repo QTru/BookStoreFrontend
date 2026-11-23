@@ -6,26 +6,13 @@ import { safeRedirect } from '@/utils/safeRedirect';
 import { toQueryError } from '@/services/axiosBaseQuery';
 import { selectIsLoggedIn } from '@/features/auth/authSlice';
 import { useRegisterMutation } from '@/features/auth/services/authApi';
-import {
-  passwordStrength,
-  validateEmail,
-  validateFullName,
-  validateNewPassword,
-  validatePhone,
-} from '@/features/auth/authValidation';
+import { validateEmail, validateFullName, validateNewPassword, validatePhone } from '@/features/auth/authValidation';
 import AuthLayout from '@/features/auth/components/AuthLayout/AuthLayout';
 import FormField from '@/features/auth/components/FormField/FormField';
+import PasswordStrengthMeter from '@/features/auth/components/PasswordStrengthMeter/PasswordStrengthMeter';
 
 type Field = 'fullName' | 'email' | 'phone' | 'password' | 'confirm';
 type Errors = Partial<Record<Field, string | null>>;
-
-const STRENGTH = [
-  { label: '', bar: 'bg-charcoal/10' },
-  { label: 'Weak', bar: 'bg-red-500' },
-  { label: 'Fair', bar: 'bg-amber-500' },
-  { label: 'Good', bar: 'bg-emerald-500' },
-  { label: 'Strong', bar: 'bg-forest' },
-];
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -68,7 +55,6 @@ export default function Register() {
   const serverField = (error?.parameter ?? null) as Field | null;
   const fieldError = (field: Field) => errors[field] ?? (serverField === field ? error?.message : null);
   const bannerError = error && !(serverField && serverField in form) ? error.message : null;
-  const strength = passwordStrength(form.password);
   const loginLink = `/login${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(redirect)}` : ''}`;
 
   return (
@@ -123,21 +109,7 @@ export default function Register() {
           value={form.password}
           onChange={set('password')}
           error={fieldError('password')}
-          hint={
-            <span className="flex items-center gap-2">
-              <span className="flex flex-1 gap-1" aria-hidden="true">
-                {[1, 2, 3, 4].map((level) => (
-                  <span
-                    key={level}
-                    className={`h-1 flex-1 rounded-full ${strength >= level ? STRENGTH[strength].bar : 'bg-charcoal/10'}`}
-                  />
-                ))}
-              </span>
-              <span className="w-32 text-right">
-                {strength > 0 ? `${STRENGTH[strength].label} password` : '8–64 characters'}
-              </span>
-            </span>
-          }
+          hint={<PasswordStrengthMeter password={form.password} />}
         />
         <FormField
           label="Confirm password"
