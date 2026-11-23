@@ -11,7 +11,7 @@ export default function CartButton() {
     <Link
       to="/cart"
       aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
-      className="relative ml-auto p-2 hover:text-accent"
+      className="relative p-2 hover:text-accent"
     >
       <ShoppingCart />
       {count > 0 && (
