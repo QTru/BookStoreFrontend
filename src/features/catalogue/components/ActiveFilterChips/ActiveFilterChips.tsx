@@ -54,6 +54,7 @@ export default function ActiveFilterChips({ query, categories, facets, onFilterC
       remove: { authorIds: without(query.authorIds, id) },
     })),
     ...(query.inStockOnly ? [{ key: 'stock', label: 'In stock', remove: { inStockOnly: false } }] : []),
+    ...(query.onSaleOnly ? [{ key: 'sale', label: 'On sale', remove: { onSaleOnly: false } }] : []),
     ...(query.language ? [{ key: 'lang', label: languageLabel(query.language), remove: { language: null } }] : []),
   ];
 

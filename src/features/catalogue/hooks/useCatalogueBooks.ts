@@ -1,5 +1,5 @@
 import { CATALOGUE_POLL_MS } from '@/config/env';
-import type { CatalogueFacets, CatalogueQuery, Category } from '@/types/catalogue.types';
+import type { CatalogueFacets, CatalogueQuery, CategoryOption } from '@/types/catalogue.types';
 import { useGetCatalogueFiltersQuery, useSearchBooksQuery } from '../services/catalogueApi';
 
 /**
@@ -22,7 +22,7 @@ export function useCatalogueBooks(query: CatalogueQuery) {
   };
 }
 
-const NO_CATEGORIES: Category[] = [];
+const NO_CATEGORIES: CategoryOption[] = [];
 const NO_FACETS: CatalogueFacets = { publishers: [], authors: [], languages: [] };
 
 /** Categories and filter options (publishers, authors, languages); cached for an hour. */

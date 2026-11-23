@@ -57,6 +57,8 @@ export default function FilterSidebar({ query, categories, facets, onFilterChang
           language={query.language}
           languages={facets.languages}
           onInStockChange={(inStockOnly) => onFilterChange({ inStockOnly })}
+          onSaleOnly={query.onSaleOnly}
+          onSaleChange={(onSaleOnly) => onFilterChange({ onSaleOnly })}
           onLanguageChange={(language) => onFilterChange({ language })}
         />
       </FilterSection>
