@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { LogIn } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { useAppSelector } from '@/store/hooks';
+import { selectIsLoggedIn } from '@/features/auth/authSlice';
+import { loginPath } from '@/features/auth/hooks/useRequireAuth';
 
 interface CartSummaryProps {
   itemCount: number;
@@ -27,6 +32,7 @@ export default function CartSummary({
   pending,
   hasPreorders,
 }: CartSummaryProps) {
+  const isLoggedIn = useAppSelector(selectIsLoggedIn);
   return (
     <aside aria-label="Order summary" className="space-y-4 rounded-lg bg-white p-5 ring-1 ring-charcoal/10">
       <h2 className="font-serif text-xl font-bold">Order summary</h2>
@@ -70,14 +76,24 @@ export default function CartSummary({
           Pre-ordered items ship separately once they are back in stock. In-stock items ship first.
         </p>
       )}
-      <button
-        type="button"
-        disabled
-        title="Checkout is coming soon"
-        className="w-full cursor-not-allowed rounded-md bg-accent py-3 font-semibold text-white opacity-50"
-      >
-        Checkout (coming soon)
-      </button>
+      {isLoggedIn ? (
+        <button
+          type="button"
+          disabled
+          title="Checkout is coming soon"
+          className="w-full cursor-not-allowed rounded-md bg-accent py-3 font-semibold text-white opacity-50"
+        >
+          Checkout (coming soon)
+        </button>
+      ) : (
+        // Checkout needs an account; the cart is kept and the user comes back here after logging in.
+        <Link
+          to={loginPath('/cart')}
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-accent py-3 font-semibold text-white hover:opacity-90"
+        >
+          <LogIn size={18} /> Log in to checkout
+        </Link>
+      )}
     </aside>
   );
 }

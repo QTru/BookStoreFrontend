@@ -2,11 +2,11 @@ import { Link, NavLink } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar/SearchBar';
 import CartButton from '@/components/common/CartButton/CartButton';
+import AccountMenu from './AccountMenu';
 import { APP_NAME, NAV_LINKS } from '@/utils/constants';
 
 const getNavLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `border-b-2 pb-1 transition-colors hover:text-accent ${isActive ? 'border-accent' : 'border-transparent'
-  }`;
+  `border-b-2 pb-1 transition-colors hover:text-accent ${isActive ? 'border-accent' : 'border-transparent'}`;
 
 export default function Header() {
   return (
@@ -29,7 +29,10 @@ export default function Header() {
           <SearchBar />
         </div>
 
-        <CartButton />
+        <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <AccountMenu />
+          <CartButton />
+        </div>
       </div>
     </header>
   );
