@@ -3,10 +3,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BookX } from 'lucide-react';
 import BookCover from '@/components/common/BookCover/BookCover';
 import StarRating from '@/components/common/StarRating/StarRating';
-import { useApiResource } from '@/hooks/useApiResource';
 import type { BookSummary } from '@/types/catalogue.types';
 import type { BookDetail as BookDetailData, Variant } from '@/types/bookDetail.types';
-import { getBookDetail, getRelatedBooks } from '@/features/book-detail/services/bookDetailService';
+import { useGetBookDetailQuery, useGetRelatedBooksQuery } from '@/features/book-detail/services/bookDetailApi';
 import { ROLE_LABELS, defaultVariant } from '@/features/book-detail/bookDetailLabels';
 import Breadcrumb from '@/features/book-detail/components/Breadcrumb/Breadcrumb';
 import VariantSelector from '@/features/book-detail/components/VariantSelector/VariantSelector';
@@ -22,16 +21,18 @@ const handleAddRelatedToCart = (book: BookSummary) => logAction('Add to cart:', 
 
 export default function BookDetail() {
   const { slug = '' } = useParams();
-  const detail = useApiResource(`detail:${slug}`, (signal) => getBookDetail(slug, signal));
+  // Cached per slug; refetches on window focus (price / stock may have changed).
+  const { data: book, currentData, isFetching, error, refetch } = useGetBookDetailQuery(slug, { skip: !slug });
 
   // A new book opened from "related books" should start at the top.
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [slug]);
 
-  if (detail.loading) return <BookDetailSkeleton />;
+  // currentData is undefined while a different book is loading.
+  if (isFetching && currentData === undefined) return <BookDetailSkeleton />;
 
-  if (detail.errorStatus === 404) {
+  if (error && 'status' in error && error.status === 404) {
     return (
       <section className="flex flex-col items-center gap-3 py-16 text-center">
         <BookX size={48} className="text-charcoal/30" />
@@ -44,13 +45,13 @@ export default function BookDetail() {
     );
   }
 
-  if (detail.error || !detail.data) {
+  if (error || !book) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700">
-        <span className="flex-1">{detail.error?.message ?? 'Failed to load the book.'}</span>
+        <span className="flex-1">{error?.message ?? 'Failed to load the book.'}</span>
         <button
           type="button"
-          onClick={detail.retry}
+          onClick={() => void refetch()}
           className="rounded-md bg-red-700 px-3 py-1.5 font-semibold text-white hover:opacity-90"
         >
           Try again
@@ -60,14 +61,14 @@ export default function BookDetail() {
   }
 
   // key: a different book starts with fresh tab / quantity state.
-  return <BookDetailView key={slug} book={detail.data} />;
+  return <BookDetailView key={slug} book={book} />;
 }
 
 function BookDetailView({ book }: { book: BookDetailData }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('description');
   const tabsRef = useRef<HTMLDivElement>(null);
-  const related = useApiResource(`related:${book.slug}`, (signal) => getRelatedBooks(book.slug, signal));
+  const related = useGetRelatedBooksQuery(book.slug);
 
   // Selected edition lives in ?variant= so the link can be shared.
   const requestedId = Number(searchParams.get('variant'));

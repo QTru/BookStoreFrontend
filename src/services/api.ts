@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { API_BASE_URL } from '@/config/env';
 
 /** Error returned by the backend (Spring ProblemDetail) or a network failure. */
@@ -13,33 +14,47 @@ export class ApiError extends Error {
   }
 }
 
-type QueryValue = string | number | boolean | null | undefined | (string | number)[];
+export type QueryValue = string | number | boolean | null | undefined | (string | number)[];
 
-function buildUrl(path: string, query?: Record<string, QueryValue>): string {
-  const url = new URL(path, API_BASE_URL);
-  Object.entries(query ?? {}).forEach(([key, value]) => {
+/**
+ * Same rules the backend expects: empty values are left out and arrays are
+ * comma-joined (categoryIds=1,2), not repeated or bracketed.
+ */
+export function serializeParams(params: Record<string, QueryValue> = {}): string {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
     if (value === null || value === undefined || value === '' || value === false) return;
     if (Array.isArray(value)) {
-      if (value.length > 0) url.searchParams.set(key, value.join(','));
+      if (value.length > 0) search.set(key, value.join(','));
     } else {
-      url.searchParams.set(key, String(value));
+      search.set(key, String(value));
     }
   });
-  return url.toString();
+  return search.toString();
 }
 
-export async function apiGet<T>(path: string, query?: Record<string, QueryValue>, signal?: AbortSignal): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(buildUrl(path, query), { headers: { Accept: 'application/json' }, signal });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError('Cannot reach the server. Please check your connection and try again.', 0);
-  }
+/** Shared axios instance for the whole app. */
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: { Accept: 'application/json' },
+  paramsSerializer: { serialize: (params) => serializeParams(params as Record<string, QueryValue>) },
+});
 
-  if (!response.ok) {
-    const problem = await response.json().catch(() => null);
-    throw new ApiError(problem?.detail ?? `Request failed (${response.status})`, response.status, problem?.parameter);
+/** Turns an axios failure into an ApiError (status 0 = server unreachable). */
+export function toApiError(error: unknown): ApiError {
+  if (error instanceof ApiError) return error;
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return new ApiError('Cannot reach the server. Please check your connection and try again.', 0);
+    }
+    const problem = error.response.data as { detail?: string; parameter?: string } | null;
+    return new ApiError(
+      problem?.detail ?? `Request failed (${error.response.status})`,
+      error.response.status,
+      problem?.parameter,
+    );
   }
-  return response.json() as Promise<T>;
+  return new ApiError(error instanceof Error ? error.message : 'Request failed', 0);
 }
+
+export default api;
