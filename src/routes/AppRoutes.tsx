@@ -4,6 +4,10 @@ import Home from '@/pages/Home/Home';
 import Catalogue from '@/pages/Catalogue/Catalogue';
 import BookDetail from '@/pages/BookDetail/BookDetail';
 import Cart from '@/pages/Cart/Cart';
+import Login from '@/pages/Login/Login';
+import Register from '@/pages/Register/Register';
+import Account from '@/pages/Account/Account';
+import ProtectedRoute from './ProtectedRoute';
 
 export default function AppRoutes() {
   return (
@@ -13,6 +17,16 @@ export default function AppRoutes() {
         <Route path="catalogue" element={<Catalogue />} />
         <Route path="books/:slug" element={<BookDetail />} />
         <Route path="cart" element={<Cart />} />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+        <Route
+          path="account"
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   );
