@@ -41,7 +41,8 @@ export default function Catalogue() {
 
       <div className="flex gap-8">
         <aside aria-label="Filters" className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto pr-2">
+          {/* -ml-1 pl-1: overflow clips at the padding edge, so leave room for the checkbox borders. */}
+          <div className="sticky top-4 -ml-1 max-h-[calc(100vh-2rem)] overflow-y-auto pl-1 pr-2">
             <h2 className="font-serif text-xl font-bold">Filters</h2>
             {sidebar}
           </div>
