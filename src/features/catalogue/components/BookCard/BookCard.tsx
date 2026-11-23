@@ -1,20 +1,24 @@
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarClock, ShoppingCart } from 'lucide-react';
 import BookCover from '@/components/common/BookCover/BookCover';
 import StarRating from '@/components/common/StarRating/StarRating';
 import type { BookSummary } from '@/types/catalogue.types';
 import { formatCurrency } from '@/utils/formatCurrency';
+import FormatPicker from '@/features/cart/components/FormatPicker/FormatPicker';
 import { FORMAT_LABELS } from '../../catalogueLabels';
 
 interface BookCardProps {
   book: BookSummary;
-  onAddToCart: (book: BookSummary) => void;
 }
 
 const formatAuthors = (authors: string[]) =>
   authors.length <= 2 ? authors.join(', ') : `${authors.slice(0, 2).join(', ')} +${authors.length - 2}`;
 
-export default function BookCard({ book, onAddToCart }: BookCardProps) {
+export default function BookCard({ book }: BookCardProps) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const closePicker = useCallback(() => setPickerOpen(false), []);
   const discountPercent =
     book.minSalePrice < book.minCoverPrice
       ? Math.round((1 - book.minSalePrice / book.minCoverPrice) * 100)
@@ -63,10 +67,13 @@ export default function BookCard({ book, onAddToCart }: BookCardProps) {
           ))}
         </ul>
 
-        {/* Out of stock is still orderable as a pre-order (ships when restocked). */}
+        {/* Opens the format picker (price per edition). Out of stock is still orderable as a pre-order. */}
         <button
+          ref={buttonRef}
           type="button"
-          onClick={() => onAddToCart(book)}
+          onClick={() => setPickerOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={pickerOpen}
           className={`relative z-10 mt-auto flex items-center justify-center gap-2 rounded-md py-2 text-sm font-semibold transition-colors ${
             book.inStock
               ? 'bg-forest text-paper hover:opacity-90'
@@ -84,6 +91,8 @@ export default function BookCard({ book, onAddToCart }: BookCardProps) {
           )}
         </button>
       </div>
+
+      {pickerOpen && <FormatPicker slug={book.slug} title={book.title} anchorRef={buttonRef} onClose={closePicker} />}
     </article>
   );
 }

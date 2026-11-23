@@ -11,7 +11,6 @@ interface BookGridProps {
   hasFilters: boolean;
   /** The page is empty but other pages have results (e.g. ?page=99). */
   pageOutOfRange: boolean;
-  onAddToCart: (book: BookSummary) => void;
   onClearFilters: () => void;
   onFirstPage: () => void;
 }
@@ -24,7 +23,6 @@ export default function BookGrid({
   skeletonCount,
   hasFilters,
   pageOutOfRange,
-  onAddToCart,
   onClearFilters,
   onFirstPage,
 }: BookGridProps) {
@@ -86,7 +84,7 @@ export default function BookGrid({
   return (
     <div className={`${gridClass} transition-opacity ${loading ? 'opacity-50' : ''}`} aria-busy={loading}>
       {books.map((book) => (
-        <BookCard key={book.id} book={book} onAddToCart={onAddToCart} />
+        <BookCard key={book.id} book={book} />
       ))}
     </div>
   );
