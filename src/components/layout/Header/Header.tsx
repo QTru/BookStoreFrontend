@@ -29,7 +29,7 @@ export default function Header() {
           <SearchBar />
         </div>
 
-        <CartButton count={0} />
+        <CartButton />
       </div>
     </header>
   );

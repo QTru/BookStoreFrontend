@@ -1,18 +1,50 @@
-import { Link } from 'react-router-dom';
+import { catalogueLink } from '@/features/catalogue/hooks/useCatalogueFilters';
+import { useCatalogueMeta } from '@/features/catalogue/hooks/useCatalogueBooks';
+import { useSearchBooksQuery } from '@/features/catalogue/services/catalogueApi';
+import HeroSection from '@/features/home/components/HeroSection/HeroSection';
+import ServicePerks from '@/features/home/components/ServicePerks/ServicePerks';
+import BookShelf from '@/features/home/components/BookShelf/BookShelf';
+import CategoryGrid from '@/features/home/components/CategoryGrid/CategoryGrid';
+
+type CatalogueView = ReturnType<typeof catalogueLink>;
+
+// Each shelf is page 1 of a catalogue view. The query comes from catalogueLink(), so it is exactly
+// what the catalogue builds for "View all": both pages read the same RTK Query cache entry.
+const SHELVES = {
+  bestsellers: catalogueLink({ sort: 'bestselling' }),
+  newArrivals: catalogueLink({ sort: 'newest' }),
+  discounts: catalogueLink({ sort: 'discount', onSaleOnly: true }),
+  topRated: catalogueLink({ sort: 'rating' }),
+} satisfies Record<string, CatalogueView>;
+
+function CatalogueShelf({ title, shelf }: { title: string; shelf: CatalogueView }) {
+  const { data, isLoading, error, refetch } = useSearchBooksQuery(shelf.query);
+  return (
+    <BookShelf
+      title={title}
+      books={data?.content ?? []}
+      loading={isLoading}
+      error={error ? (error.message ?? 'Failed to load books') : null}
+      onRetry={() => void refetch()}
+      viewAllTo={shelf.to}
+    />
+  );
+}
 
 export default function Home() {
+  // Same cache entry as the Bestsellers shelf below: one request serves both.
+  const { data: bestsellers } = useSearchBooksQuery(SHELVES.bestsellers.query);
+  const { categories } = useCatalogueMeta();
+
   return (
-    <section className="py-12 text-center">
-      <h1 className="font-serif text-4xl font-bold md:text-5xl">Find your next favourite read</h1>
-      <p className="mx-auto mt-4 max-w-xl text-charcoal/70">
-        Home page placeholder. Featured books and sale picks will appear here.
-      </p>
-      <Link
-        to="/catalogue"
-        className="mt-8 inline-block rounded-md bg-accent px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90"
-      >
-        Browse the catalogue
-      </Link>
-    </section>
+    <div className="space-y-12">
+      <HeroSection featured={bestsellers?.content ?? []} />
+      <ServicePerks />
+      <CatalogueShelf title="Bestsellers" shelf={SHELVES.bestsellers} />
+      <CategoryGrid categories={categories} />
+      <CatalogueShelf title="New arrivals" shelf={SHELVES.newArrivals} />
+      <CatalogueShelf title="Biggest discounts" shelf={SHELVES.discounts} />
+      <CatalogueShelf title="Top rated" shelf={SHELVES.topRated} />
+    </div>
   );
 }
