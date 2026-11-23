@@ -1,7 +1,7 @@
 // Mirrors the backend enum models/enums/FormatType.java.
 export type FormatType = 'PAPERBACK' | 'HARDCOVER' | 'EBOOK' | 'AUDIOBOOK';
 
-export type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'title';
+export type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'title' | 'bestselling' | 'discount';
 
 export interface Category {
   id: number;
@@ -21,9 +21,14 @@ export interface CatalogueFacets {
   languages: string[];
 }
 
+/** A category in the filter options; bookCount includes all of its subcategories. */
+export interface CategoryOption extends Category {
+  bookCount: number;
+}
+
 /** Response of GET /api/catalogue/filters. */
 export interface CatalogueFilters extends CatalogueFacets {
-  categories: Category[];
+  categories: CategoryOption[];
 }
 
 /**
@@ -58,6 +63,8 @@ export interface CatalogueQuery {
   publisherIds: number[];
   authorIds: number[];
   inStockOnly: boolean;
+  /** Only books whose card shows a discount. */
+  onSaleOnly: boolean;
   language: string | null;
   sort: SortOption;
   /** 1-based, as shown in the URL. */

@@ -25,6 +25,7 @@ export const catalogueApi = baseApi.injectEndpoints({
           publisherIds: query.publisherIds,
           authorIds: query.authorIds,
           inStock: query.inStockOnly,
+          onSale: query.onSaleOnly,
           language: query.language,
           sort: query.sort,
           page: query.page - 1,
