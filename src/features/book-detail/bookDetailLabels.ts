@@ -10,6 +10,13 @@ export const ROLE_LABELS: Record<AuthorRole, string> = {
 /** Below this many units a physical variant shows "Only N left". */
 export const LOW_STOCK_THRESHOLD = 5;
 
+/**
+ * Most copies of an out-of-stock edition one pre-order may take. Out-of-stock physical editions
+ * stay orderable: an order can mix in-stock lines (shipped first) with pre-ordered lines that get
+ * their own shipment once restocked (order_items.shipment_id allows several shipments per order).
+ */
+export const MAX_PREORDER_QUANTITY = 10;
+
 export const isDigital = (variant: Variant) => variant.availableQuantity === null;
 
 /** 85046759 -> "81.1 MB" */
