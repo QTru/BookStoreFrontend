@@ -12,7 +12,6 @@ interface BookShelfProps {
   onRetry: () => void;
   /** Catalogue link showing the same list (and sharing its cache entry). */
   viewAllTo?: string;
-  onAddToCart: (book: BookSummary) => void;
 }
 
 const SKELETON_COUNT = 5;
@@ -22,7 +21,7 @@ const ITEM_CLASS = 'w-40 shrink-0 snap-start sm:w-44';
  * One horizontally scrolling row of book cards, without a scrollbar: drag with the mouse,
  * swipe on touch screens, or Tab through the cards. Renders nothing when loaded and empty.
  */
-export default function BookShelf({ title, books, loading, error, onRetry, viewAllTo, onAddToCart }: BookShelfProps) {
+export default function BookShelf({ title, books, loading, error, onRetry, viewAllTo }: BookShelfProps) {
   const dragScrollRef = useDragScroll();
 
   if (!loading && !error && books.length === 0) return null;
@@ -70,7 +69,7 @@ export default function BookShelf({ title, books, loading, error, onRetry, viewA
             : books.map((book) => (
                 // grid: the card fills the item, so every card in the row has the same height.
                 <li key={book.id} className={`${ITEM_CLASS} grid`}>
-                  <BookCard book={book} onAddToCart={onAddToCart} />
+                  <BookCard book={book} />
                 </li>
               ))}
         </ul>

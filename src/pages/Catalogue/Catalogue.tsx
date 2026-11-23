@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 import Pagination from '@/components/common/Pagination/Pagination';
-import type { BookSummary } from '@/types/catalogue.types';
 import { useCatalogueFilters } from '@/features/catalogue/hooks/useCatalogueFilters';
 import { useCatalogueBooks, useCatalogueMeta } from '@/features/catalogue/hooks/useCatalogueBooks';
 import FilterSidebar from '@/features/catalogue/components/FilterSidebar/FilterSidebar';
@@ -22,9 +21,6 @@ export default function Catalogue() {
     setPage(page);
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  // Placeholder until the cart exists.
-  const handleAddToCart = (book: BookSummary) => console.log('Add to cart:', book.id, book.title);
 
   const sidebar = (
     <FilterSidebar query={query} categories={categories} facets={facets} onFilterChange={updateFilters} />
@@ -93,7 +89,6 @@ export default function Catalogue() {
               hasFilters={activeFilterCount > 0}
               pageOutOfRange={!!data && data.content.length === 0 && data.totalElements > 0}
               onFirstPage={() => setPage(1)}
-              onAddToCart={handleAddToCart}
               onClearFilters={clearFilters}
             />
           )}
