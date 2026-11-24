@@ -4,7 +4,7 @@ import { APP_NAME } from '@/utils/constants';
 
 const BENEFITS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Zap, title: 'Faster checkout', text: 'Your details are filled in for you.' },
-  { icon: PackageCheck, title: 'Track your orders', text: 'Follow every parcel, pre-orders included.' },
+  { icon: PackageCheck, title: 'Track your orders', text: 'Follow every parcel from our shelf to your door.' },
   { icon: Heart, title: 'Save books to your wishlist', text: 'Keep the titles you want to read next.' },
 ];
 
