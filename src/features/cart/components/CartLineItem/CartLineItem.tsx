@@ -7,7 +7,7 @@ import type { CartLine } from '@/types/cart.types';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { FORMAT_LABELS } from '@/features/catalogue/catalogueLabels';
 import { isDigital } from '@/features/book-detail/bookDetailLabels';
-import { maxQuantity } from '../../cartRules';
+import { isSoldOut, maxQuantity } from '../../cartRules';
 import { useCartActions } from '../../hooks/useCartActions';
 
 interface CartLineItemProps {
@@ -18,12 +18,16 @@ interface CartLineItemProps {
 }
 
 const variantLabel = (v: Variant) =>
-  `${FORMAT_LABELS[v.formatType]} – ${formatCurrency(v.salePrice)}${!isDigital(v) && !v.inStock ? ' (Pre-order)' : ''}`;
+  `${FORMAT_LABELS[v.formatType]} – ${formatCurrency(v.salePrice)}${isSoldOut(v) ? ' (Out of stock)' : ''}`;
 
-/** One edition in the cart: change format, quantity (− at 1 removes) or remove it. */
+/**
+ * One edition in the cart: change format, quantity (− at 1 removes) or remove it.
+ * A sold-out edition keeps its line (greyed, quantity locked) until switched to another format or removed.
+ */
 export default function CartLineItem({ line, index, book, variant }: CartLineItemProps) {
   const actions = useCartActions();
   const max = maxQuantity(variant);
+  const soldOut = max === 0;
   const authors = book.contributors.filter((c) => c.role === 'AUTHOR').map((c) => c.name);
   const discountPercent =
     variant.salePrice < variant.coverPrice ? Math.round((1 - variant.salePrice / variant.coverPrice) * 100) : 0;
@@ -31,7 +35,12 @@ export default function CartLineItem({ line, index, book, variant }: CartLineIte
 
   return (
     <li className="flex gap-3 py-4 sm:gap-4">
-      <Link to={href} className="w-16 shrink-0 overflow-hidden rounded sm:w-20" tabIndex={-1} aria-hidden="true">
+      <Link
+        to={href}
+        className={`w-16 shrink-0 overflow-hidden rounded sm:w-20 ${soldOut ? 'opacity-50 grayscale' : ''}`}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
         <BookCover src={book.coverImageUrl} title={book.title} iconSize={20} />
       </Link>
 
@@ -53,7 +62,8 @@ export default function CartLineItem({ line, index, book, variant }: CartLineIte
               className="max-w-full rounded-md border border-charcoal/20 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
             >
               {book.variants.map((v) => (
-                <option key={v.id} value={v.id}>
+                // Other sold-out editions can't be switched to.
+                <option key={v.id} value={v.id} disabled={v.id !== variant.id && isSoldOut(v)}>
                   {variantLabel(v)}
                 </option>
               ))}
@@ -69,16 +79,18 @@ export default function CartLineItem({ line, index, book, variant }: CartLineIte
               </>
             )}
           </p>
-          {line.quantity >= max && max > 1 && (
-            <p className="text-xs text-charcoal/50">
-              Max {max} {variant.inStock ? 'in stock' : 'per pre-order'}
-            </p>
+          {soldOut ? (
+            <p className="text-xs font-semibold text-red-600">Out of stock – switch format or remove</p>
+          ) : (
+            line.quantity >= max && max > 1 && <p className="text-xs text-charcoal/50">Max {max} in stock</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:flex-col sm:flex-nowrap sm:items-end">
           {isDigital(variant) ? (
             <span className="text-sm text-charcoal/60">Qty 1</span>
+          ) : soldOut ? (
+            <span className="text-sm text-charcoal/60">Qty {line.quantity}</span>
           ) : (
             <QuantityStepper
               size="sm"
@@ -88,7 +100,9 @@ export default function CartLineItem({ line, index, book, variant }: CartLineIte
               onChange={(quantity) => actions.setQuantity(line, index, book.title, variant, quantity)}
             />
           )}
-          <span className="font-bold">{formatCurrency(variant.salePrice * line.quantity)}</span>
+          <span className={soldOut ? 'text-charcoal/40 line-through' : 'font-bold'}>
+            {formatCurrency(variant.salePrice * line.quantity)}
+          </span>
           <button
             type="button"
             onClick={() => actions.remove(line, index, book.title)}

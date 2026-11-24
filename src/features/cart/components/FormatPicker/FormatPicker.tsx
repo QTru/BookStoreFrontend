@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarClock, ShoppingCart, X } from 'lucide-react';
+import { ShoppingCart, X } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import type { Variant } from '@/types/bookDetail.types';
 import { formatCurrency } from '@/utils/formatCurrency';
@@ -8,7 +8,7 @@ import { useGetBookDetailQuery } from '@/features/book-detail/services/bookDetai
 import { isDigital } from '@/features/book-detail/bookDetailLabels';
 import { FORMAT_LABELS } from '@/features/catalogue/catalogueLabels';
 import { selectCartLines } from '../../cartSlice';
-import { maxQuantity } from '../../cartRules';
+import { isSoldOut, maxQuantity } from '../../cartRules';
 import { useAddToCart } from '../../hooks/useAddToCart';
 
 interface FormatPickerProps {
@@ -154,11 +154,11 @@ function VariantRow({
 }) {
   const discountPercent =
     variant.salePrice < variant.coverPrice ? Math.round((1 - variant.salePrice / variant.coverPrice) * 100) : 0;
-  const preorder = !variant.inStock;
+  const soldOut = isSoldOut(variant);
 
   let status: string;
   if (isDigital(variant)) status = 'Digital – instant access';
-  else if (preorder) status = 'Pre-order – ships when restocked';
+  else if (soldOut) status = 'Out of stock';
   else status = `In stock (${variant.availableQuantity})`;
 
   return (
@@ -174,7 +174,7 @@ function VariantRow({
             </>
           )}
         </p>
-        <p className={`text-xs ${preorder ? 'text-amber-700' : 'text-charcoal/60'}`}>
+        <p className={`text-xs ${soldOut ? 'text-red-600' : 'text-charcoal/60'}`}>
           {status}
           {inCart > 0 && <span className="text-forest"> · In cart: {inCart}</span>}
         </p>
@@ -183,14 +183,10 @@ function VariantRow({
         type="button"
         onClick={onAdd}
         disabled={full}
-        className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-charcoal/10 disabled:text-charcoal/40 ${
-          preorder
-            ? 'border border-forest text-forest hover:bg-forest hover:text-paper'
-            : 'bg-forest text-paper hover:opacity-90'
-        }`}
+        className="flex shrink-0 items-center gap-1.5 rounded-md bg-forest px-3 py-2 text-sm font-semibold text-paper transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-charcoal/10 disabled:text-charcoal/40"
       >
-        {preorder ? <CalendarClock size={15} /> : <ShoppingCart size={15} />}
-        {full ? 'Max' : preorder ? 'Pre-order' : 'Add'}
+        <ShoppingCart size={15} />
+        {soldOut ? 'Sold out' : full ? 'Max' : 'Add'}
       </button>
     </li>
   );

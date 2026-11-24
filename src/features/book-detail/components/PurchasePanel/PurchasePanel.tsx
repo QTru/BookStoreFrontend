@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpenText, CalendarClock, Heart, ShoppingCart } from 'lucide-react';
+import { BookOpenText, Heart, ShoppingCart } from 'lucide-react';
 import type { Variant } from '@/types/bookDetail.types';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useAppSelector } from '@/store/hooks';
 import QuantityStepper from '@/components/common/QuantityStepper/QuantityStepper';
 import { selectLineByVariant } from '@/features/cart/cartSlice';
-import { maxQuantity } from '@/features/cart/cartRules';
+import { isSoldOut, maxQuantity } from '@/features/cart/cartRules';
 import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
 import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
 import { isDigital } from '../../bookDetailLabels';
@@ -30,8 +30,8 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
   const requireAuth = useRequireAuth();
   const inCart = useAppSelector(selectLineByVariant(variant.id))?.quantity ?? 0;
   const digital = isDigital(variant);
-  // Out-of-stock physical editions are sold as pre-orders instead of being blocked.
-  const preorder = !variant.inStock;
+  // Only in-stock copies are sold (no pre-orders): a sold-out edition cannot be added or bought.
+  const soldOut = isSoldOut(variant);
   // What can still be added on top of the copies already in the cart.
   const remaining = Math.max(0, maxQuantity(variant) - inCart);
   const canAdd = remaining > 0;
@@ -54,7 +54,7 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
       <StockStatus variant={variant} />
 
       <div className="flex flex-wrap items-center gap-3">
-        {!digital && (
+        {!digital && !soldOut && (
           <QuantityStepper value={addQuantity} max={Math.max(1, remaining)} onChange={setQuantity} disabled={!canAdd} />
         )}
         <button
@@ -63,8 +63,8 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
           disabled={!canAdd}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-forest px-5 font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:bg-charcoal/20 disabled:text-charcoal/50 sm:flex-none"
         >
-          {preorder ? <CalendarClock size={18} /> : <ShoppingCart size={18} />}
-          {preorder ? 'Add to cart (Pre-order)' : 'Add to cart'}
+          <ShoppingCart size={18} />
+          {soldOut ? 'Out of stock' : 'Add to cart'}
         </button>
         <button
           type="button"
@@ -74,9 +74,10 @@ export default function PurchasePanel({ variant, slug, title, onToggleWishlist, 
             if (canAdd) addToCart(variant, slug, title, addQuantity);
             if (requireAuth('/cart')) navigate('/cart');
           }}
-          className="flex h-11 flex-1 items-center justify-center rounded-md bg-accent px-5 font-semibold text-white hover:opacity-90 sm:flex-none"
+          disabled={soldOut}
+          className="flex h-11 flex-1 items-center justify-center rounded-md bg-accent px-5 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:bg-charcoal/20 disabled:text-charcoal/50 sm:flex-none"
         >
-          {preorder ? 'Pre-order now' : 'Buy now'}
+          Buy now
         </button>
         <button
           type="button"

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import BookCover from '@/components/common/BookCover/BookCover';
 import StarRating from '@/components/common/StarRating/StarRating';
 import type { BookSummary } from '@/types/catalogue.types';
@@ -20,9 +20,7 @@ export default function BookCard({ book }: BookCardProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closePicker = useCallback(() => setPickerOpen(false), []);
   const discountPercent =
-    book.minSalePrice < book.minCoverPrice
-      ? Math.round((1 - book.minSalePrice / book.minCoverPrice) * 100)
-      : 0;
+    book.minSalePrice < book.minCoverPrice ? Math.round((1 - book.minSalePrice / book.minCoverPrice) * 100) : 0;
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-charcoal/5 transition-shadow hover:shadow-md">
@@ -67,28 +65,17 @@ export default function BookCard({ book }: BookCardProps) {
           ))}
         </ul>
 
-        {/* Opens the format picker (price per edition). Out of stock is still orderable as a pre-order. */}
+        {/* Opens the format picker (price per edition). Disabled when every edition is sold out. */}
         <button
           ref={buttonRef}
           type="button"
           onClick={() => setPickerOpen(true)}
+          disabled={!book.inStock}
           aria-haspopup="dialog"
           aria-expanded={pickerOpen}
-          className={`relative z-10 mt-auto flex items-center justify-center gap-2 rounded-md py-2 text-sm font-semibold transition-colors ${
-            book.inStock
-              ? 'bg-forest text-paper hover:opacity-90'
-              : 'border border-forest bg-white text-forest hover:bg-forest hover:text-paper'
-          }`}
+          className="relative z-10 mt-auto flex items-center justify-center gap-2 rounded-md bg-forest py-2 text-sm font-semibold text-paper transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-charcoal/10 disabled:text-charcoal/50"
         >
-          {book.inStock ? (
-            <>
-              <ShoppingCart size={16} /> Add to cart
-            </>
-          ) : (
-            <>
-              <CalendarClock size={16} /> Pre-order
-            </>
-          )}
+          <ShoppingCart size={16} /> {book.inStock ? 'Add to cart' : 'Out of stock'}
         </button>
       </div>
 

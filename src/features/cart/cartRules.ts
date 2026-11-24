@@ -1,22 +1,25 @@
 import type { Variant } from '@/types/bookDetail.types';
-import { MAX_PREORDER_QUANTITY, isDigital } from '@/features/book-detail/bookDetailLabels';
+import { isDigital } from '@/features/book-detail/bookDetailLabels';
 
-export type LineGroup = 'now' | 'preorder' | 'digital';
+export type LineGroup = 'now' | 'digital' | 'soldOut';
 
 /**
- * Most copies of one edition the cart may hold:
+ * Most copies of one edition the cart may hold. Only what is in stock can be sold: an order line
+ * reserves stock (inventory.reserved_quantity <= stock_quantity) and cannot be split into
+ * "some now, the rest later" (order_items is unique per order and edition, with one shipment).
  * - digital: 1 (one purchase gives the licence)
- * - physical in stock: the unreserved stock
- * - physical out of stock: a pre-order of up to MAX_PREORDER_QUANTITY
+ * - physical: the unreserved stock, 0 when out of stock
  */
 export function maxQuantity(variant: Variant): number {
   if (isDigital(variant)) return 1;
-  if (variant.inStock) return Math.max(1, variant.availableQuantity ?? 1);
-  return MAX_PREORDER_QUANTITY;
+  return variant.inStock ? Math.max(0, variant.availableQuantity ?? 0) : 0;
 }
 
-/** Which shipment a line belongs to: in-stock copies ship first, pre-orders when restocked. */
+/** A physical edition with nothing left to sell. */
+export const isSoldOut = (variant: Variant) => maxQuantity(variant) === 0;
+
+/** Cart section of a line. Sold-out lines stay in the cart (not counted) until removed or switched. */
 export function lineGroup(variant: Variant): LineGroup {
   if (isDigital(variant)) return 'digital';
-  return variant.inStock ? 'now' : 'preorder';
+  return isSoldOut(variant) ? 'soldOut' : 'now';
 }
