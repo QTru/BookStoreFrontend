@@ -18,6 +18,8 @@ export interface QueryError {
   status: number;
   message: string;
   parameter?: string;
+  /** The error's ProblemDetail body (plain JSON). */
+  body?: unknown;
 }
 
 /** Mutation errors are QueryError, or SerializedError when something threw in the client. */
@@ -50,7 +52,7 @@ export const axiosBaseQuery =
       });
       return { data: response.data };
     } catch (error) {
-      const { status, message, parameter } = toApiError(error);
+      const { status, message, parameter, body } = toApiError(error);
       // The token was rejected (expired, account disabled...): sign out instead of failing forever.
       if (status === 401 && token && !AUTH_FORM_URLS.includes(url)) {
         dispatch(logout());
@@ -62,6 +64,6 @@ export const axiosBaseQuery =
           }),
         );
       }
-      return { error: { status, message, parameter } };
+      return { error: { status, message, parameter, body } };
     }
   };

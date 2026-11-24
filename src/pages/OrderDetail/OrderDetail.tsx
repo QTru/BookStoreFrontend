@@ -1,6 +1,6 @@
-import { useEffect, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Ban, BookOpenCheck, PackageX } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Ban, BookOpenCheck, CircleCheck, PackageX, X } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/features/auth/authSlice';
 import { formatCurrency } from '@/utils/formatCurrency';
@@ -70,9 +70,49 @@ function OrderItems({ order }: { order: Order }) {
   );
 }
 
+/** Shown once after checkout (?status=placed) or the demo payment (?status=paid). */
+function JustPlacedBanner({
+  status,
+  order,
+  onClose,
+}: {
+  status: 'placed' | 'paid';
+  order: Order;
+  onClose: () => void;
+}) {
+  const digitalOnly = order.shippingAddress === null;
+  const message =
+    status === 'paid'
+      ? digitalOnly
+        ? 'Payment received. Your e-books are in your library.'
+        : 'Payment received. We will confirm your order and prepare it for delivery.'
+      : 'Thank you! Your order has been placed. We will confirm it shortly.';
+  return (
+    <div role="status" className="mt-3 flex items-start gap-3 rounded-lg bg-forest/10 p-4 text-sm text-forest">
+      <CircleCheck size={20} className="mt-0.5 shrink-0" />
+      <p className="flex-1">
+        <span className="block font-semibold">{status === 'paid' ? 'Payment successful' : 'Order placed'}</span>
+        {message}
+      </p>
+      <button type="button" onClick={onClose} aria-label="Dismiss" className="rounded p-1 hover:bg-forest/10">
+        <X size={16} />
+      </button>
+    </div>
+  );
+}
+
 /** One order (behind ProtectedRoute): timeline, packages, amounts, payment and address. */
 export default function OrderDetail() {
   const { code = '' } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Read once, then dropped from the URL so a reload or a shared link does not show it again.
+  const [justPlaced, setJustPlaced] = useState<'placed' | 'paid' | null>(() => {
+    const status = searchParams.get('status');
+    return status === 'placed' || status === 'paid' ? status : null;
+  });
+  useEffect(() => {
+    if (searchParams.has('status')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
   const user = useAppSelector(selectUser)!;
   const { data: order, isLoading, error, refetch } = useGetMyOrderQuery({ accountId: user.id, code });
 
@@ -134,6 +174,7 @@ export default function OrderDetail() {
           <DeliveryProgress status={order.status} itemCount={order.itemCount} deliveredCount={order.deliveredCount} />
         </div>
       </header>
+      {justPlaced && <JustPlacedBanner status={justPlaced} order={order} onClose={() => setJustPlaced(null)} />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-4">
@@ -193,7 +234,7 @@ export default function OrderDetail() {
             </Panel>
           )}
 
-          <OrderActions status={order.status} />
+          <OrderActions code={order.orderCode} status={order.status} paymentDueAt={order.paymentDueAt} />
         </aside>
       </div>
     </div>
