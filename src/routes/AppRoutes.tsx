@@ -7,6 +7,10 @@ import Cart from '@/pages/Cart/Cart';
 import Login from '@/pages/Login/Login';
 import Register from '@/pages/Register/Register';
 import Account from '@/pages/Account/Account';
+import Orders from '@/pages/Orders/Orders';
+import OrderDetail from '@/pages/OrderDetail/OrderDetail';
+import Checkout from '@/pages/Checkout/Checkout';
+import CheckoutPay from '@/pages/CheckoutPay/CheckoutPay';
 import ProtectedRoute from './ProtectedRoute';
 
 export default function AppRoutes() {
@@ -17,6 +21,22 @@ export default function AppRoutes() {
         <Route path="catalogue" element={<Catalogue />} />
         <Route path="books/:slug" element={<BookDetail />} />
         <Route path="cart" element={<Cart />} />
+        <Route
+          path="checkout"
+          element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="checkout/pay/:code"
+          element={
+            <ProtectedRoute>
+              <CheckoutPay />
+            </ProtectedRoute>
+          }
+        />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route
@@ -24,6 +44,22 @@ export default function AppRoutes() {
           element={
             <ProtectedRoute>
               <Account />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="account/orders"
+          element={
+            <ProtectedRoute>
+              <Orders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="account/orders/:code"
+          element={
+            <ProtectedRoute>
+              <OrderDetail />
             </ProtectedRoute>
           }
         />
