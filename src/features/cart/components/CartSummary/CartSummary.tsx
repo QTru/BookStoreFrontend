@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { LogIn } from 'lucide-react';
+import { Lock, LogIn } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsLoggedIn } from '@/features/auth/authSlice';
 import { loginPath } from '@/features/auth/hooks/useRequireAuth';
+
+/** Same as app.shipping.free-from on the backend (the checkout page shows the server's figure). */
+const FREE_SHIPPING_FROM = 300_000;
 
 interface CartSummaryProps {
   itemCount: number;
@@ -59,9 +62,9 @@ export default function CartSummary({
             <dd>−{formatCurrency(voucherDiscount)}</dd>
           </div>
         )}
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-3">
           <dt className="text-charcoal/70">Shipping</dt>
-          <dd className="text-charcoal/60">Calculated at checkout</dd>
+          <dd className="text-right text-charcoal/60">At checkout · free from {formatCurrency(FREE_SHIPPING_FROM)}</dd>
         </div>
         <div className="flex justify-between border-t border-charcoal/10 pt-3 text-base font-bold">
           <dt>Total</dt>
@@ -79,14 +82,22 @@ export default function CartSummary({
         </p>
       )}
       {isLoggedIn ? (
-        <button
-          type="button"
-          disabled
-          title="Checkout is coming soon"
-          className="w-full cursor-not-allowed rounded-md bg-accent py-3 font-semibold text-white opacity-50"
-        >
-          Checkout (coming soon)
-        </button>
+        itemCount > 0 ? (
+          <Link
+            to="/checkout"
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-accent py-3 font-semibold text-white hover:opacity-90"
+          >
+            <Lock size={16} /> Checkout
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="w-full cursor-not-allowed rounded-md bg-accent py-3 font-semibold text-white opacity-50"
+          >
+            Checkout
+          </button>
+        )
       ) : (
         // Checkout needs an account; the cart is kept and the user comes back here after logging in.
         <Link
