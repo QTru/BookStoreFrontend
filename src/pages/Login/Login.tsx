@@ -8,7 +8,7 @@ import { selectIsLoggedIn } from '@/features/auth/authSlice';
 import { useLoginMutation } from '@/features/auth/services/authApi';
 import { validateEmail } from '@/features/auth/authValidation';
 import AuthLayout from '@/features/auth/components/AuthLayout/AuthLayout';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 
 // Seed accounts (database/seed.sql, password 123456). Shown in development builds only.
 const DEMO_ACCOUNTS = [

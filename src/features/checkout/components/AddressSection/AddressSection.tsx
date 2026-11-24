@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { MapPin, Plus } from 'lucide-react';
 import Checkbox from '@/components/common/Checkbox/Checkbox';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 import { MAX_ADDRESSES, formatArea, type AddressErrors, type AddressField } from '@/features/account/addressValidation';
 import type { Address } from '@/types/account.types';
 import type { ShippingAddressInput } from '@/types/checkout.types';

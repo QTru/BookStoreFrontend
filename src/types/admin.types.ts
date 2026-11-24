@@ -1,0 +1,272 @@
+import type { Category, FacetOption, FormatType } from './catalogue.types';
+import type { AuthorRole, FileFormat } from './bookDetail.types';
+import type { Address } from './account.types';
+import type { OrderDetail, OrderStatus, PaymentMethod, PaymentStatus } from './order.types';
+
+// Mirrors the backend records in dto/admin/ (AdminBookDto, AdminCategoryDto, AdminAccountDto, AdminOrderDto,
+// AdminMiscDto). Lists come back as Page<T> (catalogue.types), 20 rows a page, page numbers 0-based.
+
+export type BookStatus = 'ACTIVE' | 'HIDDEN' | 'DISCONTINUED';
+export type AccountStatus = 'ACTIVE' | 'DISABLED';
+export type Role = 'CUSTOMER' | 'ADMIN';
+export type PriceType = 'COVER_PRICE' | 'SALE_PRICE';
+/** List filter on the delete rules: everything, what can be deleted, what is in use. */
+export type Usage = '' | 'deletable' | 'in-use';
+
+/** Every admin row says whether it can be deleted, and if not, why (e.g. "In 12 orders"). */
+export interface Deletable {
+  deletable: boolean;
+  blockedReasons: string[];
+}
+
+// ==================== categories ====================
+
+export interface AdminCategory extends Deletable {
+  id: number;
+  name: string;
+  slug: string;
+  parentId: number | null;
+  parentName: string | null;
+  bookCount: number;
+  childCount: number;
+}
+
+export interface CategoryInput {
+  name: string;
+  /** Empty: worked out from the name. */
+  slug: string;
+  parentId: number | null;
+}
+
+// ==================== products ====================
+
+export interface AdminBookRow extends Deletable {
+  id: number;
+  title: string;
+  slug: string;
+  coverImageUrl: string | null;
+  authors: string | null;
+  categoryId: number;
+  categoryName: string;
+  formats: FormatType[];
+  minPrice: number | null;
+  maxPrice: number | null;
+  /** Unreserved copies over the printed editions; null without any. */
+  stock: number | null;
+  status: BookStatus;
+  orderCount: number;
+  createdAt: string;
+}
+
+export interface AdminContributor {
+  authorId: number;
+  name: string;
+  role: AuthorRole;
+}
+
+export interface AdminDigital {
+  fileFormat: FileFormat;
+  fileStorageKey: string;
+  sampleFileKey: string | null;
+  fileSizeBytes: number | null;
+  drmProtected: boolean;
+  allowDownload: boolean;
+  royaltyPercentage: number | null;
+}
+
+export interface AdminVariant extends Deletable {
+  id: number;
+  formatType: FormatType;
+  sku: string;
+  isbn: string | null;
+  publisherId: number | null;
+  publisherName: string | null;
+  coverPrice: number;
+  salePrice: number;
+  publicationYear: number | null;
+  pageCount: number | null;
+  weightGrams: number | null;
+  status: BookStatus;
+  /** Printed editions only (null for digital). available = stock - reserved. */
+  stock: number | null;
+  reserved: number | null;
+  available: number | null;
+  minStockThreshold: number | null;
+  digital: AdminDigital | null;
+  orderCount: number;
+}
+
+export interface PriceChange {
+  variantId: number;
+  sku: string;
+  priceType: PriceType;
+  oldPrice: number;
+  newPrice: number;
+  reason: string | null;
+  changedBy: string | null;
+  changedAt: string;
+}
+
+export interface AdminBookDetail extends Deletable {
+  id: number;
+  title: string;
+  slug: string;
+  description: string | null;
+  categoryId: number;
+  coverImageUrl: string | null;
+  language: string;
+  status: BookStatus;
+  createdAt: string;
+  updatedAt: string;
+  contributors: AdminContributor[];
+  variants: AdminVariant[];
+  priceHistory: PriceChange[];
+  orderCount: number;
+  /** e.g. "No edition is active, so the book is not shown in the store." */
+  warnings: string[];
+}
+
+export interface BookInput {
+  title: string;
+  slug: string;
+  description: string;
+  categoryId: number | null;
+  coverImageUrl: string;
+  language: string;
+  status: BookStatus;
+  contributors: { authorId: number; role: AuthorRole }[];
+}
+
+export interface VariantInput {
+  formatType: FormatType;
+  sku: string;
+  isbn: string;
+  publisherId: number | null;
+  coverPrice: number;
+  salePrice: number;
+  publicationYear: number | null;
+  pageCount: number | null;
+  weightGrams: number | null;
+  status: BookStatus;
+  digital: {
+    fileFormat: FileFormat;
+    fileStorageKey: string;
+    sampleFileKey: string;
+    fileSizeBytes: number | null;
+    drmProtected: boolean;
+    allowDownload: boolean;
+    royaltyPercentage: number | null;
+  } | null;
+  priceChangeReason: string;
+}
+
+export interface AdminLookups {
+  categories: Category[];
+  publishers: FacetOption[];
+  authors: FacetOption[];
+}
+
+export interface BookListQuery {
+  q: string;
+  categoryId: number | null;
+  status: BookStatus | '';
+  format: FormatType | '';
+  usage: Usage;
+  sort: string;
+  /** 0-based. */
+  page: number;
+}
+
+// ==================== accounts ====================
+
+export interface AdminAccountRow extends Deletable {
+  id: number;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  role: Role;
+  status: AccountStatus;
+  orderCount: number;
+  createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export interface AdminAccountDetail {
+  account: AdminAccountRow;
+  /** The signed-in admin's own account (cannot be disabled or deleted). */
+  self: boolean;
+  totalSpent: number;
+  addresses: Address[];
+  recentOrders: AdminOrderRow[];
+}
+
+export interface AccountUpdateInput {
+  fullName: string;
+  email: string;
+  phone: string;
+  status: AccountStatus;
+}
+
+export interface AccountListQuery {
+  q: string;
+  role: Role | '';
+  status: AccountStatus | '';
+  usage: Usage;
+  page: number;
+}
+
+// ==================== orders ====================
+
+export interface AdminOrderRow {
+  orderCode: string;
+  createdAt: string;
+  status: OrderStatus;
+  customerId: number;
+  customerName: string;
+  customerEmail: string;
+  itemCount: number;
+  totalQuantity: number;
+  total: number;
+  paymentMethod: PaymentMethod | null;
+  paymentStatus: PaymentStatus | null;
+}
+
+export interface AdminOrderDetail {
+  order: OrderDetail;
+  customer: { id: number; fullName: string; email: string; phone: string | null; status: AccountStatus };
+}
+
+export interface OrderListQuery {
+  q: string;
+  status: OrderStatus | '';
+  paymentMethod: PaymentMethod | '';
+  paymentStatus: PaymentStatus | '';
+  /** yyyy-MM-dd, inclusive. */
+  from: string;
+  to: string;
+  sort: 'newest' | 'oldest';
+  page: number;
+}
+
+// ==================== dashboard ====================
+
+export interface LowStockItem {
+  bookId: number;
+  title: string;
+  variantId: number;
+  sku: string;
+  formatType: FormatType;
+  available: number;
+  minStockThreshold: number;
+}
+
+export interface AdminDashboard {
+  revenueThisMonth: number;
+  ordersToday: number;
+  pendingOrders: number;
+  customers: number;
+  lowStockCount: number;
+  ordersByStatus: Record<OrderStatus, number>;
+  recentOrders: AdminOrderRow[];
+  lowStock: LowStockItem[];
+}
