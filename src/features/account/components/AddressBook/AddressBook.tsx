@@ -15,11 +15,8 @@ import {
 import { usePasswordConfirmation } from '../../hooks/usePasswordConfirmation';
 import SectionCard from '../SectionCard/SectionCard';
 import AddressCard from '../AddressCard/AddressCard';
-import { formatArea } from '../../addressValidation';
+import { MAX_ADDRESSES, formatArea } from '../../addressValidation';
 import AddressFormDialog from '../AddressFormDialog/AddressFormDialog';
-
-/** Matches AddressService.MAX_ADDRESSES on the backend. */
-const MAX_ADDRESSES = 10;
 
 /**
  * Address book as a grid of cards: the default address first (outlined), "Set as default" on the
