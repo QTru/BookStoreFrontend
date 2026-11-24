@@ -31,7 +31,10 @@ const authSlice = createSlice({
     userLoaded(state, action: PayloadAction<AuthUser>) {
       state.user = action.payload;
     },
-    /** Client-side only: a JWT cannot be revoked, the app just forgets it. The cart is kept. */
+    /**
+     * Client-side only: a JWT cannot be revoked, the app just forgets it. The cart in this browser is
+     * emptied (cartSync.ts); the account's cart stays saved on the server for the next login.
+     */
     logout(_state, action: PayloadAction<{ byUser: boolean } | undefined>) {
       return { ...signedOut, loggedOutByUser: action.payload?.byUser ?? false };
     },

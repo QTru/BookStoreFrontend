@@ -1,16 +1,27 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { CartLine } from '@/types/cart.types';
+import type { CartLine, MergeStrategy } from '@/types/cart.types';
 
 // The reducer does not know stock levels: callers pass `max` (see cartRules.maxQuantity).
 // max 0 means sold out: nothing can be added, and an existing line keeps its quantity until removed.
+//
+// One place owns the cart at a time: localStorage for guests, the server (Redis) once signed in.
+// Signed in, these reducers update the screen at once and cartSync.ts sends the same change to the
+// server, whose answer (cartLoaded) then replaces the lines.
 
-export interface CartState {
+export interface CartSnapshot {
   lines: CartLine[];
   /** Applied voucher (one per order). Kept even when the cart no longer qualifies; the page shows why. */
   voucherCode: string | null;
 }
 
-const initialState: CartState = { lines: [], voucherCode: null };
+export interface CartState extends CartSnapshot {
+  /** 'loading' while the signed-in cart is fetched or merged (the page shows a skeleton). */
+  status: 'ready' | 'loading';
+  /** Set after logging in when this browser's guest cart and the saved cart differ: the customer chooses. */
+  mergePrompt: { guest: CartSnapshot; server: CartSnapshot } | null;
+}
+
+const initialState: CartState = { lines: [], voucherCode: null, status: 'ready', mergePrompt: null };
 
 const clamp = (quantity: number, max: number) => Math.min(Math.max(quantity, 0), max);
 
@@ -76,7 +87,7 @@ const cartSlice = createSlice({
     },
 
     /** Undo of clearCart: lines and voucher together. */
-    restoreCart(state, action: PayloadAction<CartState>) {
+    restoreCart(state, action: PayloadAction<CartSnapshot>) {
       state.lines = action.payload.lines;
       state.voucherCode = action.payload.voucherCode;
     },
@@ -93,6 +104,44 @@ const cartSlice = createSlice({
     replaceCart(state, action: PayloadAction<CartLine[]>) {
       state.lines = action.payload;
     },
+
+    /** The signed-in cart is being fetched or merged. */
+    cartLoading(state) {
+      state.status = 'loading';
+    },
+
+    /** The cart as the server has it (signed in). */
+    cartLoaded(state, action: PayloadAction<CartSnapshot>) {
+      state.lines = action.payload.lines.map(({ variantId, slug, quantity, addedAt }) => ({
+        variantId,
+        slug,
+        quantity,
+        addedAt,
+      }));
+      state.voucherCode = action.payload.voucherCode;
+      state.status = 'ready';
+    },
+
+    mergePromptOpened(state, action: PayloadAction<{ guest: CartSnapshot; server: CartSnapshot }>) {
+      state.mergePrompt = action.payload;
+    },
+
+    /** The customer's answer to the merge prompt; cartSync.ts sends it to the server. */
+    mergeChosen: {
+      reducer(state) {
+        state.status = 'loading';
+      },
+      prepare: (strategy: MergeStrategy) => ({ payload: strategy }),
+    },
+
+    mergePromptClosed(state) {
+      state.mergePrompt = null;
+    },
+
+    /** Logged out: this browser starts again with an empty guest cart (the saved one stays on the server). */
+    cartReset() {
+      return initialState;
+    },
   },
 });
 
@@ -107,6 +156,12 @@ export const {
   replaceCart,
   applyVoucher,
   removeVoucher,
+  cartLoading,
+  cartLoaded,
+  mergePromptOpened,
+  mergeChosen,
+  mergePromptClosed,
+  cartReset,
 } = cartSlice.actions;
 export const cartReducer = cartSlice.reducer;
 
@@ -114,6 +169,8 @@ type WithCart = { cart: CartState };
 
 export const selectCartLines = (state: WithCart) => state.cart.lines;
 export const selectVoucherCode = (state: WithCart) => state.cart.voucherCode;
+export const selectCartStatus = (state: WithCart) => state.cart.status;
+export const selectMergePrompt = (state: WithCart) => state.cart.mergePrompt;
 /** Total copies, shown on the header badge. */
 export const selectCartCount = (state: WithCart) => state.cart.lines.reduce((sum, l) => sum + l.quantity, 0);
 export const selectLineByVariant = (variantId: number) => (state: WithCart) =>
