@@ -17,14 +17,21 @@ import { useListParams } from '@/features/admin/hooks/useListParams';
 import { BOOK_STATUS, USAGE_OPTIONS } from '@/features/admin/adminLabels';
 import { adminError } from '@/features/admin/adminErrors';
 import DataTable, { type Column } from '@/features/admin/components/DataTable/DataTable';
-import { FilterSelect, ResultCount, SearchInput, Toolbar } from '@/features/admin/components/ListControls/ListControls';
+import {
+  FilterSelect,
+  MultiSelect,
+  ResultCount,
+  SearchInput,
+  Toolbar,
+} from '@/features/admin/components/ListControls/ListControls';
+import { joinList, parseSort, splitList, toggleSort, formatSort } from '@/features/admin/sorting';
 import { AdminPageHeader, Badge, DeleteButton } from '@/features/admin/components/AdminUi/AdminUi';
 import { buttonClass } from '@/features/admin/adminStyles';
 import { useConfirm } from '@/features/admin/hooks/useConfirm';
 import type { FormatType } from '@/types/catalogue.types';
 import type { AdminBookRow, BookStatus, Usage } from '@/types/admin.types';
 
-const DEFAULTS = { q: '', categoryId: '', status: '', format: '', usage: '', sort: 'newest' };
+const DEFAULTS = { q: '', categoryIds: '', status: '', format: '', usage: '', sort: '' };
 
 const priceRange = (b: AdminBookRow) =>
   b.minPrice === null
@@ -39,9 +46,9 @@ export default function AdminProducts() {
   const { values, page, update } = useListParams(DEFAULTS);
   const { data, isLoading, isFetching } = useGetAdminBooksQuery({
     q: values.q,
-    categoryId: values.categoryId ? Number(values.categoryId) : null,
-    status: values.status as BookStatus | '',
-    format: values.format as FormatType | '',
+    categoryIds: splitList(values.categoryIds).map(Number),
+    status: splitList(values.status) as BookStatus[],
+    format: splitList(values.format) as FormatType[],
     usage: values.usage as Usage,
     sort: values.sort,
     page: page - 1,
@@ -57,17 +64,15 @@ export default function AdminProducts() {
 
   // Top-level categories, each followed by its sub-categories.
   const categories = lookups?.categories ?? [];
-  const categoryOptions = [
-    { value: '', label: 'All' },
-    ...categories
-      .filter((c) => c.parentId === null)
-      .flatMap((root) => [
-        { value: String(root.id), label: root.name },
-        ...categories
-          .filter((c) => c.parentId === root.id)
-          .map((c) => ({ value: String(c.id), label: `  – ${c.name}` })),
-      ]),
-  ];
+  const categoryOptions = categories
+    .filter((c) => c.parentId === null)
+    .flatMap((root) => [
+      { value: String(root.id), label: root.name },
+      ...categories
+        .filter((c) => c.parentId === root.id)
+        .map((c) => ({ value: String(c.id), label: c.name, depth: 1 })),
+    ]);
+  const sort = parseSort(values.sort);
 
   const toggleHidden = async (b: AdminBookRow) => {
     const status: BookStatus = b.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE';
@@ -107,6 +112,7 @@ export default function AdminProducts() {
   const columns: Column<AdminBookRow>[] = [
     {
       key: 'book',
+      sortKey: 'title',
       header: 'Book',
       className: 'min-w-64',
       render: (b) => (
@@ -119,7 +125,12 @@ export default function AdminProducts() {
         </Link>
       ),
     },
-    { key: 'category', header: 'Category', render: (b) => <span className="text-charcoal/70">{b.categoryName}</span> },
+    {
+      key: 'category',
+      sortKey: 'category',
+      header: 'Category',
+      render: (b) => <span className="text-charcoal/70">{b.categoryName}</span>,
+    },
     {
       key: 'formats',
       header: 'Formats',
@@ -136,9 +147,10 @@ export default function AdminProducts() {
           </span>
         ),
     },
-    { key: 'price', header: 'Price', className: 'whitespace-nowrap text-right', render: priceRange },
+    { key: 'price', sortKey: 'price', header: 'Price', className: 'whitespace-nowrap text-right', render: priceRange },
     {
       key: 'stock',
+      sortKey: 'stock',
       header: 'Stock',
       className: 'text-right',
       render: (b) =>
@@ -150,9 +162,10 @@ export default function AdminProducts() {
           <span className={b.stock <= 0 ? 'font-semibold text-red-600' : ''}>{b.stock}</span>
         ),
     },
-    { key: 'orders', header: 'Orders', className: 'text-right', render: (b) => b.orderCount },
+    { key: 'orders', sortKey: 'orders', header: 'Orders', className: 'text-right', render: (b) => b.orderCount },
     {
       key: 'status',
+      sortKey: 'status',
       header: 'Status',
       render: (b) => <Badge label={BOOK_STATUS[b.status].label} className={BOOK_STATUS[b.status].badge} />,
     },
@@ -205,47 +218,30 @@ export default function AdminProducts() {
           placeholder="Title, SKU, ISBN or author"
           label="Search products"
         />
-        <FilterSelect
+        <MultiSelect
           label="Category"
-          value={values.categoryId}
-          onChange={(categoryId) => update({ categoryId })}
+          values={splitList(values.categoryIds)}
+          onChange={(ids) => update({ categoryIds: joinList(ids) })}
           options={categoryOptions}
+          hint="A top-level category includes its sub-categories."
         />
-        <FilterSelect
+        <MultiSelect
           label="Status"
-          value={values.status}
-          onChange={(status) => update({ status })}
-          options={[
-            { value: '', label: 'All' },
-            ...(Object.keys(BOOK_STATUS) as BookStatus[]).map((s) => ({ value: s, label: BOOK_STATUS[s].label })),
-          ]}
+          values={splitList(values.status)}
+          onChange={(v) => update({ status: joinList(v) })}
+          options={(Object.keys(BOOK_STATUS) as BookStatus[]).map((s) => ({ value: s, label: BOOK_STATUS[s].label }))}
         />
-        <FilterSelect
+        <MultiSelect
           label="Format"
-          value={values.format}
-          onChange={(format) => update({ format })}
-          options={[
-            { value: '', label: 'All' },
-            ...(Object.keys(FORMAT_LABELS) as FormatType[]).map((f) => ({ value: f, label: FORMAT_LABELS[f] })),
-          ]}
+          values={splitList(values.format)}
+          onChange={(v) => update({ format: joinList(v) })}
+          options={(Object.keys(FORMAT_LABELS) as FormatType[]).map((f) => ({ value: f, label: FORMAT_LABELS[f] }))}
         />
         <FilterSelect
           label="Delete"
           value={values.usage}
           onChange={(usage) => update({ usage })}
           options={USAGE_OPTIONS}
-        />
-        <FilterSelect
-          label="Sort"
-          value={values.sort}
-          onChange={(sort) => update({ sort })}
-          options={[
-            { value: 'newest', label: 'Newest' },
-            { value: 'oldest', label: 'Oldest' },
-            { value: 'title', label: 'Title A–Z' },
-            { value: 'price_asc', label: 'Price: low to high' },
-            { value: 'price_desc', label: 'Price: high to low' },
-          ]}
         />
       </Toolbar>
       {data && <ResultCount page={page} size={data.size} total={data.totalElements} noun="books" />}
@@ -257,6 +253,8 @@ export default function AdminProducts() {
         loading={isLoading}
         fetching={isFetching && !isLoading}
         empty="No book matches these filters."
+        sort={sort}
+        onSort={(key) => update({ sort: formatSort(toggleSort(sort, key)) })}
       />
       {data && (
         <div className="mt-4">

@@ -1,5 +1,123 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Search, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
+
+export interface MultiOption {
+  value: string;
+  label: string;
+  /** Indent level (sub-categories under their parent). */
+  depth?: number;
+}
+
+/**
+ * Filter where several values can be picked at once ("any of"): a button showing what is picked and
+ * a checkbox list. Nothing picked = all.
+ */
+export function MultiSelect({
+  label,
+  values,
+  onChange,
+  options,
+  hint,
+}: {
+  label: string;
+  values: string[];
+  onChange: (values: string[]) => void;
+  options: MultiOption[];
+  /** Shown at the top of the list, e.g. "A category includes its sub-categories". */
+  hint?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const tree = options.some((o) => o.depth);
+  const picked = options.filter((o) => values.includes(o.value));
+  const summary = picked.length === 0 ? 'All' : picked.length === 1 ? picked[0].label : `${picked.length} selected`;
+  const toggle = (value: string) =>
+    onChange(values.includes(value) ? values.filter((v) => v !== value) : [...values, value]);
+
+  return (
+    <div ref={ref} className="relative flex items-center gap-1.5">
+      <span className="whitespace-nowrap text-xs font-semibold text-charcoal/60" id={`${listId}-label`}>
+        {label}
+      </span>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-labelledby={`${listId}-label ${listId}-value`}
+        className={`flex max-w-48 items-center gap-1 rounded-md border bg-white px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent ${
+          picked.length ? 'border-forest/60 font-semibold text-forest' : 'border-charcoal/20'
+        }`}
+      >
+        <span id={`${listId}-value`} className="truncate">
+          {summary}
+        </span>
+        <ChevronDown size={14} className="shrink-0" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={listId}
+          role="group"
+          aria-labelledby={`${listId}-label`}
+          className="absolute left-0 top-full z-30 mt-1 w-64 rounded-lg bg-white py-1 text-sm shadow-xl ring-1 ring-charcoal/10"
+        >
+          <div className="flex items-center justify-between border-b border-charcoal/10 px-3 py-1.5 text-xs">
+            <span className="text-charcoal/50">{values.length ? `${values.length} selected` : 'Any'}</span>
+            {values.length > 0 && (
+              <button type="button" onClick={() => onChange([])} className="font-semibold text-forest hover:underline">
+                Clear
+              </button>
+            )}
+          </div>
+          {hint && <p className="px-3 pt-1.5 text-[11px] text-charcoal/50">{hint}</p>}
+          <ul className="max-h-72 overflow-y-auto py-1">
+            {options.map((o) => {
+              const checked = values.includes(o.value);
+              return (
+                <li key={o.value}>
+                  <label
+                    className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-forest/5 focus-within:bg-forest/10"
+                    style={{ paddingLeft: `${0.75 + (o.depth ?? 0) * 1.25}rem` }}
+                  >
+                    <input type="checkbox" checked={checked} onChange={() => toggle(o.value)} className="sr-only" />
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-4 shrink-0 items-center justify-center rounded border ${
+                        checked ? 'border-forest bg-forest text-paper' : 'border-charcoal/30'
+                      }`}
+                    >
+                      {checked && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <span className={tree && !o.depth ? 'font-semibold' : ''}>{o.label}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Search box that reports its value 300 ms after typing stops (and at once on Enter or clear). */
 export function SearchInput({

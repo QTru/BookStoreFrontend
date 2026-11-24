@@ -17,6 +17,7 @@ import { useListParams } from '@/features/admin/hooks/useListParams';
 import { USAGE_OPTIONS } from '@/features/admin/adminLabels';
 import { adminError, routeFieldError } from '@/features/admin/adminErrors';
 import { slugify } from '@/features/admin/adminValidation';
+import { formatSort, parseSort, sortRows, toggleSort } from '@/features/admin/sorting';
 import DataTable, { type Column } from '@/features/admin/components/DataTable/DataTable';
 import { FilterSelect, SearchInput, Toolbar } from '@/features/admin/components/ListControls/ListControls';
 import { AdminPageHeader, DeleteButton } from '@/features/admin/components/AdminUi/AdminUi';
@@ -30,7 +31,7 @@ type Field = (typeof FIELDS)[number];
 /** Categories as a two-level tree: top-level ones, their sub-categories indented below. */
 export default function AdminCategories() {
   const dispatch = useAppDispatch();
-  const { values, update } = useListParams({ q: '', usage: '' });
+  const { values, update } = useListParams({ q: '', usage: '', sort: '' });
   const { data, isLoading, isFetching } = useGetAdminCategoriesQuery({ q: values.q, usage: values.usage as Usage });
   const [deleteCategory] = useDeleteCategoryMutation();
   const confirm = useConfirm();
@@ -61,26 +62,44 @@ export default function AdminCategories() {
       },
     });
 
+  // Sorted by a column: a flat list (each sub-category names its parent); otherwise the tree.
+  const sort = parseSort(values.sort);
+  const rows = data
+    ? sortRows(data, sort, (c, key) =>
+        key === 'books' ? c.bookCount : key === 'children' ? c.childCount : key === 'slug' ? c.slug : c.name,
+      )
+    : undefined;
+  const flat = sort.length > 0 || !!values.q;
+
   const columns: Column<AdminCategory>[] = [
     {
       key: 'name',
+      sortKey: 'name',
       header: 'Name',
       render: (c) => (
-        <span className={`flex items-center gap-1.5 ${c.parentId ? 'pl-5' : 'font-semibold'}`}>
-          {c.parentId && <CornerDownRight size={14} className="text-charcoal/40" aria-hidden="true" />}
+        <span
+          className={`flex items-center gap-1.5 ${c.parentId && !flat ? 'pl-5' : !c.parentId ? 'font-semibold' : ''}`}
+        >
+          {c.parentId && !flat && <CornerDownRight size={14} className="text-charcoal/40" aria-hidden="true" />}
           {c.name}
-          {c.parentId && values.q && <span className="text-xs text-charcoal/50">in {c.parentName}</span>}
+          {c.parentId && flat && <span className="text-xs text-charcoal/50">in {c.parentName}</span>}
         </span>
       ),
     },
-    { key: 'slug', header: 'Slug', render: (c) => <code className="text-xs text-charcoal/60">{c.slug}</code> },
+    {
+      key: 'slug',
+      sortKey: 'slug',
+      header: 'Slug',
+      render: (c) => <code className="text-xs text-charcoal/60">{c.slug}</code>,
+    },
     {
       key: 'books',
+      sortKey: 'books',
       header: 'Books',
       className: 'text-right',
       render: (c) =>
         c.bookCount > 0 ? (
-          <Link to={`/admin/products?categoryId=${c.id}`} className="font-semibold text-forest hover:underline">
+          <Link to={`/admin/products?categoryIds=${c.id}`} className="font-semibold text-forest hover:underline">
             {c.bookCount}
           </Link>
         ) : (
@@ -89,6 +108,7 @@ export default function AdminCategories() {
     },
     {
       key: 'children',
+      sortKey: 'children',
       header: 'Sub-categories',
       className: 'text-right',
       render: (c) => (c.parentId ? <span className="text-charcoal/30">—</span> : c.childCount),
@@ -130,7 +150,10 @@ export default function AdminCategories() {
           </button>
         }
       />
-      <Toolbar active={!!values.q || !!values.usage} onClear={() => update({ q: '', usage: '' })}>
+      <Toolbar
+        active={!!values.q || !!values.usage || !!values.sort}
+        onClear={() => update({ q: '', usage: '', sort: '' })}
+      >
         <SearchInput
           value={values.q}
           onChange={(q) => update({ q })}
@@ -152,8 +175,10 @@ export default function AdminCategories() {
       <DataTable
         caption="Categories"
         columns={columns}
-        rows={data}
+        rows={rows}
         rowKey={(c) => c.id}
+        sort={sort}
+        onSort={(key) => update({ sort: formatSort(toggleSort(sort, key)) })}
         loading={isLoading}
         fetching={isFetching && !isLoading}
         empty="No category matches these filters."
