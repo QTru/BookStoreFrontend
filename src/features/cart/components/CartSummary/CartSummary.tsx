@@ -19,7 +19,8 @@ interface CartSummaryProps {
   voucherSlot: ReactNode;
   /** Lines still loading or not available are not in the totals. */
   pending: boolean;
-  hasPreorders: boolean;
+  /** Lines whose edition sold out: kept in the cart but not in the totals. */
+  soldOutCount: number;
 }
 
 export default function CartSummary({
@@ -30,7 +31,7 @@ export default function CartSummary({
   voucherCode,
   voucherSlot,
   pending,
-  hasPreorders,
+  soldOutCount,
 }: CartSummaryProps) {
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   return (
@@ -71,9 +72,10 @@ export default function CartSummary({
       {pending && (
         <p className="text-xs text-charcoal/50">Some items are still loading or unavailable and are not counted.</p>
       )}
-      {hasPreorders && (
-        <p className="rounded-md bg-amber-50 p-3 text-xs text-amber-800">
-          Pre-ordered items ship separately once they are back in stock. In-stock items ship first.
+      {soldOutCount > 0 && (
+        <p className="rounded-md bg-red-50 p-3 text-xs text-red-700">
+          {soldOutCount === 1 ? '1 item is' : `${soldOutCount} items are`} out of stock and not included. Remove{' '}
+          {soldOutCount === 1 ? 'it' : 'them'} or switch to another format.
         </p>
       )}
       {isLoggedIn ? (
