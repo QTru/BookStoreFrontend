@@ -6,20 +6,28 @@ import { useGetAdminAccountsQuery } from '@/features/admin/services/adminApi';
 import { useListParams } from '@/features/admin/hooks/useListParams';
 import { ACCOUNT_STATUS, ROLE, USAGE_OPTIONS } from '@/features/admin/adminLabels';
 import DataTable, { type Column } from '@/features/admin/components/DataTable/DataTable';
-import { FilterSelect, ResultCount, SearchInput, Toolbar } from '@/features/admin/components/ListControls/ListControls';
+import {
+  FilterSelect,
+  MultiSelect,
+  ResultCount,
+  SearchInput,
+  Toolbar,
+} from '@/features/admin/components/ListControls/ListControls';
+import { formatSort, joinList, parseSort, splitList, toggleSort } from '@/features/admin/sorting';
 import { AdminPageHeader, Badge } from '@/features/admin/components/AdminUi/AdminUi';
 import type { AccountStatus, AdminAccountRow, Role, Usage } from '@/types/admin.types';
 
-const DEFAULTS = { q: '', role: '', status: '', usage: '' };
+const DEFAULTS = { q: '', role: '', status: '', usage: '', sort: '' };
 
 /** Registered accounts, newest first. Passwords are never shown (nor sent by the server). */
 export default function AdminAccounts() {
   const { values, page, update } = useListParams(DEFAULTS);
   const { data, isLoading, isFetching } = useGetAdminAccountsQuery({
     q: values.q,
-    role: values.role as Role | '',
-    status: values.status as AccountStatus | '',
+    role: splitList(values.role) as Role[],
+    status: splitList(values.status) as AccountStatus[],
     usage: values.usage as Usage,
+    sort: values.sort,
     page: page - 1,
   });
 
@@ -27,9 +35,11 @@ export default function AdminAccounts() {
     document.title = 'Accounts · Admin';
   }, []);
 
+  const sort = parseSort(values.sort);
   const columns: Column<AdminAccountRow>[] = [
     {
       key: 'name',
+      sortKey: 'name',
       header: 'Account',
       className: 'min-w-56',
       render: (a) => (
@@ -39,15 +49,27 @@ export default function AdminAccounts() {
         </Link>
       ),
     },
-    { key: 'phone', header: 'Phone', render: (a) => a.phone ?? <span className="text-charcoal/30">—</span> },
-    { key: 'role', header: 'Role', render: (a) => <Badge label={ROLE[a.role].label} className={ROLE[a.role].badge} /> },
+    {
+      key: 'phone',
+      sortKey: 'phone',
+      header: 'Phone',
+      render: (a) => a.phone ?? <span className="text-charcoal/30">—</span>,
+    },
+    {
+      key: 'role',
+      sortKey: 'role',
+      header: 'Role',
+      render: (a) => <Badge label={ROLE[a.role].label} className={ROLE[a.role].badge} />,
+    },
     {
       key: 'status',
+      sortKey: 'status',
       header: 'Status',
       render: (a) => <Badge label={ACCOUNT_STATUS[a.status].label} className={ACCOUNT_STATUS[a.status].badge} />,
     },
     {
       key: 'orders',
+      sortKey: 'orders',
       header: 'Orders',
       className: 'text-right',
       render: (a) =>
@@ -62,9 +84,16 @@ export default function AdminAccounts() {
           <span className="text-charcoal/40">0</span>
         ),
     },
-    { key: 'created', header: 'Registered', className: 'whitespace-nowrap', render: (a) => formatDate(a.createdAt) },
+    {
+      key: 'created',
+      sortKey: 'created',
+      header: 'Registered',
+      className: 'whitespace-nowrap',
+      render: (a) => formatDate(a.createdAt),
+    },
     {
       key: 'login',
+      sortKey: 'lastLogin',
       header: 'Last login',
       className: 'whitespace-nowrap',
       render: (a) => (a.lastLoginAt ? formatDate(a.lastLoginAt) : <span className="text-charcoal/40">Never</span>),
@@ -97,26 +126,20 @@ export default function AdminAccounts() {
           placeholder="Name, email or phone"
           label="Search accounts"
         />
-        <FilterSelect
+        <MultiSelect
           label="Role"
-          value={values.role}
-          onChange={(role) => update({ role })}
-          options={[
-            { value: '', label: 'All' },
-            ...(Object.keys(ROLE) as Role[]).map((r) => ({ value: r, label: ROLE[r].label })),
-          ]}
+          values={splitList(values.role)}
+          onChange={(v) => update({ role: joinList(v) })}
+          options={(Object.keys(ROLE) as Role[]).map((r) => ({ value: r, label: ROLE[r].label }))}
         />
-        <FilterSelect
+        <MultiSelect
           label="Status"
-          value={values.status}
-          onChange={(status) => update({ status })}
-          options={[
-            { value: '', label: 'All' },
-            ...(Object.keys(ACCOUNT_STATUS) as AccountStatus[]).map((s) => ({
-              value: s,
-              label: ACCOUNT_STATUS[s].label,
-            })),
-          ]}
+          values={splitList(values.status)}
+          onChange={(v) => update({ status: joinList(v) })}
+          options={(Object.keys(ACCOUNT_STATUS) as AccountStatus[]).map((s) => ({
+            value: s,
+            label: ACCOUNT_STATUS[s].label,
+          }))}
         />
         <FilterSelect
           label="Delete"
@@ -134,6 +157,8 @@ export default function AdminAccounts() {
         loading={isLoading}
         fetching={isFetching && !isLoading}
         empty="No account matches these filters."
+        sort={sort}
+        onSort={(key) => update({ sort: formatSort(toggleSort(sort, key)) })}
       />
       {data && (
         <div className="mt-4">
