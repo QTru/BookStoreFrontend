@@ -19,11 +19,15 @@ export function useAddToCart() {
   return useCallback(
     (variant: Variant, slug: string, title: string, quantity = 1) => {
       const max = maxQuantity(variant);
+      const format = FORMAT_LABELS[variant.formatType];
+      if (max === 0) {
+        dispatch(showToast({ tone: 'warning', message: `${title} (${format}) is out of stock.` }));
+        return selectLineByVariant(variant.id)(store.getState())?.quantity ?? 0;
+      }
       const before = selectLineByVariant(variant.id)(store.getState())?.quantity ?? 0;
       dispatch(addItem({ variantId: variant.id, slug, quantity, max }));
       const after = selectLineByVariant(variant.id)(store.getState())?.quantity ?? 0;
 
-      const format = FORMAT_LABELS[variant.formatType];
       if (after - before < quantity) {
         dispatch(
           showToast({
@@ -38,7 +42,7 @@ export function useAddToCart() {
       } else {
         dispatch(
           showToast({
-            message: `${variant.inStock ? 'Added' : 'Pre-ordered'}: ${title} (${format}) × ${quantity}`,
+            message: `Added: ${title} (${format}) × ${quantity}`,
             action: { label: 'View cart', to: '/cart' },
           }),
         );

@@ -8,8 +8,8 @@ export default function StockStatus({ variant }: { variant: Variant }) {
   if (isDigital(variant)) {
     text = 'Digital – available instantly';
   } else if (!variant.inStock) {
-    dotClass = 'bg-amber-500';
-    text = 'Out of stock – available to pre-order, ships when restocked';
+    dotClass = 'bg-red-500';
+    text = 'Out of stock – choose another format or check back later';
   } else if ((variant.availableQuantity ?? 0) <= LOW_STOCK_THRESHOLD) {
     dotClass = 'bg-amber-500';
     text = `Only ${variant.availableQuantity} left`;
