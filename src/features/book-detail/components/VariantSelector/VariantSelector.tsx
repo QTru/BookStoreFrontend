@@ -29,7 +29,7 @@ export default function VariantSelector({ variants, selectedId, onSelect }: Vari
             >
               <span className="text-sm font-semibold">{FORMAT_LABELS[variant.formatType]}</span>
               <span className="text-sm text-accent">{formatCurrency(variant.salePrice)}</span>
-              {!variant.inStock && <span className="text-xs text-charcoal/50">Pre-order</span>}
+              {!variant.inStock && <span className="text-xs text-red-600">Out of stock</span>}
             </button>
           );
         })}

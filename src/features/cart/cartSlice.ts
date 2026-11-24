@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { CartLine } from '@/types/cart.types';
 
 // The reducer does not know stock levels: callers pass `max` (see cartRules.maxQuantity).
+// max 0 means sold out: nothing can be added, and an existing line keeps its quantity until removed.
 
 export interface CartState {
   lines: CartLine[];
@@ -11,7 +12,7 @@ export interface CartState {
 
 const initialState: CartState = { lines: [], voucherCode: null };
 
-const clamp = (quantity: number, max: number) => Math.min(Math.max(quantity, 0), Math.max(max, 1));
+const clamp = (quantity: number, max: number) => Math.min(Math.max(quantity, 0), max);
 
 const findIndex = (state: CartState, variantId: number) => state.lines.findIndex((l) => l.variantId === variantId);
 
@@ -22,6 +23,7 @@ const cartSlice = createSlice({
     /** Adds copies, merging with an existing line of the same edition; never exceeds max. */
     addItem(state, action: PayloadAction<{ variantId: number; slug: string; quantity: number; max: number }>) {
       const { variantId, slug, quantity, max } = action.payload;
+      if (max <= 0) return;
       const line = state.lines.find((l) => l.variantId === variantId);
       if (line) {
         line.quantity = clamp(line.quantity + quantity, max);
@@ -36,13 +38,13 @@ const cartSlice = createSlice({
       const index = findIndex(state, variantId);
       if (index === -1) return;
       if (quantity <= 0) state.lines.splice(index, 1);
-      else state.lines[index].quantity = clamp(quantity, max);
+      else if (max > 0) state.lines[index].quantity = clamp(quantity, max);
     },
 
     /** Swaps a line to another edition of the same book; merges if that edition is already in the cart. */
     changeVariant(state, action: PayloadAction<{ fromId: number; toId: number; max: number }>) {
       const { fromId, toId, max } = action.payload;
-      if (fromId === toId) return;
+      if (fromId === toId || max <= 0) return;
       const fromIndex = findIndex(state, fromId);
       if (fromIndex === -1) return;
       const from = state.lines[fromIndex];
