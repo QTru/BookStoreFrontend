@@ -13,11 +13,13 @@ import type {
   AdminLookups,
   AdminOrderDetail,
   AdminOrderRow,
+  AdminStats,
   BookInput,
   BookListQuery,
   BookStatus,
   CategoryInput,
   OrderListQuery,
+  StatsQuery,
   Usage,
   VariantInput,
 } from '@/types/admin.types';
@@ -36,6 +38,10 @@ export const adminApi = baseApi.injectEndpoints({
     getAdminDashboard: build.query<AdminDashboard, void>({
       query: () => `${A}/dashboard`,
       providesTags: ['AdminOrder', 'AdminBook', 'AdminAccount'],
+    }),
+    getAdminStats: build.query<AdminStats, StatsQuery>({
+      query: (range) => ({ url: `${A}/stats`, params: params(range) }),
+      providesTags: ['AdminOrder'],
     }),
     getAdminLookups: build.query<AdminLookups, void>({
       query: () => `${A}/lookups`,
@@ -142,6 +148,7 @@ export const adminApi = baseApi.injectEndpoints({
 
 export const {
   useGetAdminDashboardQuery,
+  useGetAdminStatsQuery,
   useGetAdminLookupsQuery,
   useCreateAuthorMutation,
   useCreatePublisherMutation,

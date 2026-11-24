@@ -273,3 +273,51 @@ export interface AdminDashboard {
   recentOrders: AdminOrderRow[];
   lowStock: LowStockItem[];
 }
+
+// ==================== statistics ====================
+
+/** Width of one point of the time series, picked by the server from the length of the period. */
+export type StatsBucket = 'HOUR' | 'DAY' | 'WEEK' | 'MONTH';
+
+export interface StatsSummary {
+  /** Payments received in the period, cancelled orders excluded. */
+  revenue: number;
+  /** Item sales minus purchase cost of the paid orders (before vouchers). */
+  grossProfit: number;
+  orders: number;
+  completedOrders: number;
+  cancelledOrders: number;
+  averageOrderValue: number;
+  booksSold: number;
+  newCustomers: number;
+}
+
+export interface StatsPoint {
+  /** yyyy-MM-dd (the Monday for WEEK, the 1st for MONTH) or yyyy-MM-ddTHH:00 for HOUR. */
+  at: string;
+  revenue: number;
+  profit: number;
+  orders: number;
+}
+
+export interface AdminStats {
+  from: string;
+  to: string;
+  bucket: StatsBucket;
+  summary: StatsSummary;
+  /** The period of equal length right before this one. */
+  previous: StatsSummary;
+  series: StatsPoint[];
+  ordersByStatus: Record<OrderStatus, number>;
+  paymentMethods: { method: PaymentMethod; amount: number; orders: number }[];
+  topBooks: { bookId: number; title: string; quantity: number; amount: number }[];
+  byCategory: { categoryId: number; name: string; quantity: number; amount: number }[];
+  byFormat: { format: FormatType; quantity: number; amount: number }[];
+  topProvinces: { province: string; orders: number; total: number }[];
+}
+
+export interface StatsQuery {
+  /** yyyy-MM-dd, both ends inclusive, at most 366 days. */
+  from: string;
+  to: string;
+}
