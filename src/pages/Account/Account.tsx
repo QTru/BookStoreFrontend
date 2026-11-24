@@ -1,4 +1,5 @@
-import { KeyRound, MapPin, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { KeyRound, MapPin, Package, UserRound } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/features/auth/authSlice';
 import ProfileSection from '@/features/account/components/ProfileSection/ProfileSection';
@@ -54,6 +55,14 @@ export default function Account() {
                 </a>
               </li>
             ))}
+            <li className="lg:mt-2 lg:border-t lg:border-charcoal/10 lg:pt-2">
+              <Link
+                to="/account/orders"
+                className="flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-charcoal/70 ring-1 ring-charcoal/10 hover:bg-forest/5 hover:text-forest lg:ring-0"
+              >
+                <Package size={16} /> My orders
+              </Link>
+            </li>
           </ul>
         </nav>
 
