@@ -27,6 +27,7 @@ import {
 import { joinList, parseSort, splitList, toggleSort, formatSort } from '@/features/admin/sorting';
 import { AdminPageHeader, Badge, DeleteButton } from '@/features/admin/components/AdminUi/AdminUi';
 import { buttonClass } from '@/features/admin/adminStyles';
+import ExportButton from '@/features/admin/components/ExportButton/ExportButton';
 import { useConfirm } from '@/features/admin/hooks/useConfirm';
 import type { FormatType } from '@/types/catalogue.types';
 import type { AdminBookRow, BookStatus, Usage } from '@/types/admin.types';
@@ -206,9 +207,24 @@ export default function AdminProducts() {
         title="Products"
         description="Books and their editions. A book that was ever ordered cannot be deleted: hide it instead."
         actions={
-          <Link to="/admin/products/new" className={buttonClass.primary}>
-            <Plus size={16} /> Add book
-          </Link>
+          <>
+            <ExportButton
+              url="/api/admin/books/excel"
+              fileName="products.xlsx"
+              disabled={data?.totalElements === 0}
+              params={{
+                q: values.q,
+                categoryIds: splitList(values.categoryIds).map(Number),
+                status: splitList(values.status),
+                format: splitList(values.format),
+                usage: values.usage,
+                sort: values.sort,
+              }}
+            />
+            <Link to="/admin/products/new" className={buttonClass.primary}>
+              <Plus size={16} /> Add book
+            </Link>
+          </>
         }
       />
       <Toolbar active={filtered} onClear={() => update(DEFAULTS)}>

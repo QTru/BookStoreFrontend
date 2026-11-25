@@ -8,6 +8,7 @@ import { formatSort, joinList, parseSort, splitList, toggleSort } from '@/featur
 import AdminOrdersTable from '@/features/admin/components/AdminOrdersTable/AdminOrdersTable';
 import { MultiSelect, ResultCount, SearchInput, Toolbar } from '@/features/admin/components/ListControls/ListControls';
 import { AdminPageHeader } from '@/features/admin/components/AdminUi/AdminUi';
+import ExportButton from '@/features/admin/components/ExportButton/ExportButton';
 import type { OrderStatus, PaymentMethod, PaymentStatus } from '@/types/order.types';
 
 const DEFAULTS = { q: '', status: '', paymentMethod: '', paymentStatus: '', from: '', to: '', sort: '' };
@@ -61,6 +62,14 @@ export default function AdminOrders() {
       <AdminPageHeader
         title="Orders"
         description="Orders placed online, newest purchase first. Pick one or more statuses; click column headers to sort."
+        actions={
+          <ExportButton
+            url="/api/admin/orders/excel"
+            fileName="orders.xlsx"
+            disabled={data?.totalElements === 0}
+            params={{ ...shared, status: statuses, sort: values.sort }}
+          />
+        }
       />
       <div role="group" aria-label="Order status" className="mb-3 flex gap-1 overflow-x-auto pb-1">
         <button
