@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpen,
+  PackageOpen,
   FolderTree,
   LayoutDashboard,
   Library,
@@ -25,6 +26,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/admin/categories', label: 'Categories', icon: FolderTree },
   { to: '/admin/accounts', label: 'Accounts', icon: Users },
   { to: '/admin/orders', label: 'Orders', icon: Receipt },
+  { to: '/admin/stock-receipts', label: 'Stock receipts', icon: PackageOpen },
 ];
 
 /**

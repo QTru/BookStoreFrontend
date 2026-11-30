@@ -1,4 +1,4 @@
-import type { AccountStatus, BookStatus, Role, Usage } from '@/types/admin.types';
+import type { AccountStatus, BookStatus, PurchaseType, ReceiptStatus, Role, Usage } from '@/types/admin.types';
 
 export const BOOK_STATUS: Record<BookStatus, { label: string; badge: string }> = {
   ACTIVE: { label: 'Active', badge: 'bg-forest/10 text-forest' },
@@ -22,3 +22,14 @@ export const USAGE_OPTIONS: { value: Usage; label: string }[] = [
   { value: 'deletable', label: 'Can be deleted' },
   { value: 'in-use', label: 'In use (cannot delete)' },
 ];
+
+export const RECEIPT_STATUS: Record<ReceiptStatus, { label: string; badge: string }> = {
+  DRAFT: { label: 'Draft', badge: 'bg-amber-100 text-amber-800' },
+  CONFIRMED: { label: 'Confirmed', badge: 'bg-forest/10 text-forest' },
+  CANCELLED: { label: 'Cancelled', badge: 'bg-charcoal/10 text-charcoal/70' },
+};
+
+export const PURCHASE_TYPE: Record<PurchaseType, string> = {
+  OUTRIGHT: 'Outright purchase',
+  CONSIGNMENT: 'Consignment',
+};
