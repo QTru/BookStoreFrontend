@@ -19,6 +19,7 @@ export const baseApi = createApi({
     'AdminBook',
     'AdminCategory',
     'AdminAccount',
+    'AdminSupplier',
     'AdminOrder',
     'AdminLookups',
     'AdminReceipt',
