@@ -20,6 +20,9 @@ import AdminAccounts from '@/pages/Admin/AdminAccounts/AdminAccounts';
 import AdminAccountDetail from '@/pages/Admin/AdminAccountDetail/AdminAccountDetail';
 import AdminOrders from '@/pages/Admin/AdminOrders/AdminOrders';
 import AdminOrderDetail from '@/pages/Admin/AdminOrderDetail/AdminOrderDetail';
+import AdminStockReceipts from '@/pages/Admin/AdminStockReceipts/AdminStockReceipts';
+import AdminStockReceiptDetail from '@/pages/Admin/AdminStockReceiptDetail/AdminStockReceiptDetail';
+import AdminStockReceiptEdit from '@/pages/Admin/AdminStockReceiptEdit/AdminStockReceiptEdit';
 import ProtectedRoute from './ProtectedRoute';
 import AdminRoute from './AdminRoute';
 
@@ -103,6 +106,10 @@ export default function AppRoutes() {
         <Route path="accounts/:id" element={<AdminAccountDetail />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="orders/:code" element={<AdminOrderDetail />} />
+        <Route path="stock-receipts" element={<AdminStockReceipts />} />
+        <Route path="stock-receipts/new" element={<AdminStockReceiptEdit />} />
+        <Route path="stock-receipts/:id" element={<AdminStockReceiptDetail />} />
+        <Route path="stock-receipts/:id/edit" element={<AdminStockReceiptEdit />} />
       </Route>
     </Routes>
   );
