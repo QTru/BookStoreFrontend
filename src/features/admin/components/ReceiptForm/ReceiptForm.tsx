@@ -7,6 +7,7 @@ import { adminError } from '@/features/admin/adminErrors';
 import { PURCHASE_TYPE } from '@/features/admin/adminLabels';
 import { buttonClass } from '@/features/admin/adminStyles';
 import { AdminPageHeader, Panel } from '@/features/admin/components/AdminUi/AdminUi';
+import SupplierDialog from '@/features/admin/components/SupplierForm/SupplierForm';
 import { useConfirm } from '@/features/admin/hooks/useConfirm';
 import { isMoney, MAX_COPIES, MAX_LINES, MAX_MONEY } from '@/features/admin/receiptMath';
 import { useCreateReceiptMutation, useUpdateReceiptMutation } from '@/features/admin/services/adminApi';
@@ -55,8 +56,12 @@ export default function ReceiptForm({
   const [conflict, setConflict] = useState(false);
   const [picker, setPicker] = useState(false);
   const [dirty, setDirty] = useState(false);
+  // A supplier added from this form: choosable at once, before the supplier list has loaded again.
+  const [newSupplier, setNewSupplier] = useState(false);
+  const [added, setAdded] = useState<Supplier[]>([]);
 
-  const supplier = suppliers.find((s) => String(s.id) === supplierId);
+  const choices = [...suppliers, ...added.filter((a) => !suppliers.some((s) => s.id === a.id))];
+  const supplier = choices.find((s) => String(s.id) === supplierId);
   const copies = copiesOf(lines);
   const total = totalOf(lines);
   const back = initial ? `${LIST}/${initial.id}` : LIST;
@@ -262,7 +267,7 @@ export default function ReceiptForm({
                   }}
                 >
                   <option value="">Choose a supplier</option>
-                  {suppliers
+                  {choices
                     .filter((s) => s.status === 'ACTIVE' || String(s.id) === supplierId)
                     .map((s) => (
                       <option key={s.id} value={s.id} disabled={s.status !== 'ACTIVE'}>
@@ -287,6 +292,14 @@ export default function ReceiptForm({
                   ))}
                 </SelectField>
               </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setNewSupplier(true)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:underline disabled:opacity-50"
+              >
+                <Plus size={14} aria-hidden="true" /> New supplier
+              </button>
               {supplier && (supplier.address || supplier.phone || supplier.taxCode) && (
                 <p className="break-words text-xs text-charcoal/60">
                   {[supplier.address, supplier.phone, supplier.taxCode && `Tax code ${supplier.taxCode}`]
@@ -382,6 +395,16 @@ export default function ReceiptForm({
         </Panel>
       </form>
 
+      <SupplierDialog
+        open={newSupplier}
+        supplier={null}
+        onClose={() => setNewSupplier(false)}
+        onSaved={(saved) => {
+          setAdded((current) => [...current.filter((a) => a.id !== saved.id), saved]);
+          setSupplierId(String(saved.id));
+          edited();
+        }}
+      />
       <ReceiptVariantPicker
         open={picker}
         onClose={() => setPicker(false)}

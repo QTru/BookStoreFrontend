@@ -1,4 +1,13 @@
-import type { AccountStatus, BookStatus, PurchaseType, ReceiptStatus, Role, Usage } from '@/types/admin.types';
+import type {
+  AccountStatus,
+  BookStatus,
+  PurchaseType,
+  ReceiptStatus,
+  Role,
+  SupplierStatus,
+  SupplierType,
+  Usage,
+} from '@/types/admin.types';
 
 export const BOOK_STATUS: Record<BookStatus, { label: string; badge: string }> = {
   ACTIVE: { label: 'Active', badge: 'bg-forest/10 text-forest' },
@@ -27,6 +36,17 @@ export const RECEIPT_STATUS: Record<ReceiptStatus, { label: string; badge: strin
   DRAFT: { label: 'Draft', badge: 'bg-amber-100 text-amber-800' },
   CONFIRMED: { label: 'Confirmed', badge: 'bg-forest/10 text-forest' },
   CANCELLED: { label: 'Cancelled', badge: 'bg-charcoal/10 text-charcoal/70' },
+};
+
+export const SUPPLIER_TYPE: Record<SupplierType, string> = {
+  PUBLISHER: 'Publisher',
+  DISTRIBUTOR: 'Distributor',
+  WHOLESALER: 'Wholesaler',
+};
+
+export const SUPPLIER_STATUS: Record<SupplierStatus, { label: string; badge: string }> = {
+  ACTIVE: { label: 'Active', badge: 'bg-forest/10 text-forest' },
+  INACTIVE: { label: 'Inactive', badge: 'bg-charcoal/10 text-charcoal/70' },
 };
 
 export const PURCHASE_TYPE: Record<PurchaseType, string> = {
