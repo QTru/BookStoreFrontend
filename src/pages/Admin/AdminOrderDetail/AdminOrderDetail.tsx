@@ -1,14 +1,18 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCheck, Loader2, Mail, PackageCheck, Phone, UserRound } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { PAYMENT_METHOD, PAYMENT_STATUS, formatDate, formatDateTime } from '@/features/orders/orderLabels';
 import OrderStatusBadge from '@/features/orders/components/OrderStatusBadge/OrderStatusBadge';
 import OrderTimeline from '@/features/orders/components/OrderTimeline/OrderTimeline';
 import OrderItems from '@/features/orders/components/OrderItems/OrderItems';
-import { useGetAdminOrderQuery } from '@/features/admin/services/adminApi';
-import { ACCOUNT_STATUS } from '@/features/admin/adminLabels';
+import { useConfirmOrderMutation, useGetAdminOrderQuery } from '@/features/admin/services/adminApi';
+import { adminError } from '@/features/admin/adminErrors';
+import { ACCOUNT_STATUS, SHIPMENT_BADGE } from '@/features/admin/adminLabels';
+import { buttonClass } from '@/features/admin/adminStyles';
 import { AdminPageHeader, Badge, Panel } from '@/features/admin/components/AdminUi/AdminUi';
+import { useAppDispatch } from '@/store/hooks';
+import { showToast } from '@/store/slices/toastSlice';
 
 const back = (
   <Link to="/admin/orders" className="mb-2 inline-flex items-center gap-1 text-sm text-charcoal/60 hover:text-accent">
@@ -27,10 +31,12 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   );
 }
 
-/** One order as the customer sees it, plus who placed it. Read only. */
+/** One order as the customer sees it, plus who placed it. The back office can confirm it (opening its package). */
 export default function AdminOrderDetail() {
   const { code = '' } = useParams();
   const { data, isLoading, error } = useGetAdminOrderQuery(code);
+  const dispatch = useAppDispatch();
+  const [confirmOrder, { isLoading: confirming }] = useConfirmOrderMutation();
 
   useEffect(() => {
     document.title = `Order ${code} · Admin`;
@@ -58,6 +64,26 @@ export default function AdminOrderDetail() {
 
   const { order, customer } = data;
   const address = order.shippingAddress;
+  // An order paid online can only be confirmed once it is paid; cash on delivery is paid at the door.
+  const awaitingPayment = order.payment !== null && order.payment.method !== 'COD' && order.payment.status !== 'PAID';
+
+  const confirm = async () => {
+    try {
+      const result = await confirmOrder(order.orderCode).unwrap();
+      const made = result.order.shipments.length - order.shipments.length;
+      dispatch(
+        showToast({
+          message:
+            made > 0
+              ? `Order ${order.orderCode} confirmed. A shipment was opened: choose its carrier on the Shipments page.`
+              : `Order ${order.orderCode} confirmed.`,
+        }),
+      );
+    } catch (caught) {
+      dispatch(showToast({ tone: 'warning', message: adminError(caught).message }));
+    }
+  };
+
   return (
     <>
       <AdminPageHeader
@@ -65,7 +91,21 @@ export default function AdminOrderDetail() {
         title={`Order ${order.orderCode}`}
         description={`Placed ${formatDateTime(order.createdAt)}`}
         actions={
-          <OrderStatusBadge status={order.status} itemCount={order.itemCount} deliveredCount={order.deliveredCount} />
+          <>
+            <OrderStatusBadge status={order.status} itemCount={order.itemCount} deliveredCount={order.deliveredCount} />
+            {order.status === 'PENDING' && (
+              <button
+                type="button"
+                onClick={() => void confirm()}
+                disabled={confirming || awaitingPayment}
+                title={awaitingPayment ? 'Waiting for the customer to pay online' : undefined}
+                className={buttonClass.primary}
+              >
+                {confirming ? <Loader2 size={16} className="animate-spin" /> : <CheckCheck size={16} />}
+                Confirm order
+              </button>
+            )}
+          </>
         }
       />
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
@@ -96,6 +136,29 @@ export default function AdminOrderDetail() {
               </p>
             )}
           </Panel>
+          {order.status === 'PENDING' && awaitingPayment && (
+            <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+              Waiting for the customer to pay online: it can be confirmed once it is paid.
+            </p>
+          )}
+          {order.shipments.length > 0 && (
+            <Panel title="Shipments">
+              <ul className="space-y-2 text-sm">
+                {order.shipments.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-2">
+                    <Link
+                      to={`/admin/shipments?q=${encodeURIComponent(order.orderCode)}`}
+                      className="inline-flex items-center gap-1.5 font-semibold text-forest hover:underline"
+                    >
+                      <PackageCheck size={14} /> #{s.id}
+                    </Link>
+                    <span className="min-w-0 truncate text-xs text-charcoal/60">{s.carrier ?? 'No carrier yet'}</span>
+                    <Badge label={SHIPMENT_BADGE[s.status].label} className={SHIPMENT_BADGE[s.status].badge} />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
           <Panel title="Amounts">
             <dl className="space-y-1.5 text-sm">
               <Row label={`Subtotal (${order.totalQuantity} books)`} value={formatCurrency(order.subtotal)} />
