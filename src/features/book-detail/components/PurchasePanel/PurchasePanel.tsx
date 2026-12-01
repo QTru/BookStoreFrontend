@@ -18,12 +18,10 @@ interface PurchasePanelProps {
   bookId: number;
   slug: string;
   title: string;
-  // Placeholder until the sample reader exists.
-  onReadSample: (variant: Variant) => void;
 }
 
 /** Price, stock and buy buttons for the selected edition. Remount (key) when the edition changes. */
-export default function PurchasePanel({ variant, bookId, slug, title, onReadSample }: PurchasePanelProps) {
+export default function PurchasePanel({ variant, bookId, slug, title }: PurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const navigate = useNavigate();
   const addToCart = useAddToCart();
@@ -103,15 +101,16 @@ export default function PurchasePanel({ variant, bookId, slug, title, onReadSamp
         </p>
       )}
 
-      {digital && variant.hasSample && (
-        <button
-          type="button"
-          onClick={() => onReadSample(variant)}
+      {/* The web reader opens PDF files only. */}
+      {digital && variant.hasSample && variant.fileFormat === 'PDF' && (
+        <Link
+          to={`/sample/${variant.id}`}
+          state={{ title, slug }}
           className="flex items-center gap-2 text-sm font-semibold text-forest hover:text-accent"
         >
           <BookOpenText size={18} />
-          {variant.formatType === 'AUDIOBOOK' ? 'Listen to a sample' : 'Read a sample'}
-        </button>
+          Read a sample
+        </Link>
       )}
     </div>
   );

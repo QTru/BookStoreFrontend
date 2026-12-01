@@ -11,6 +11,7 @@ import Account from '@/pages/Account/Account';
 import Orders from '@/pages/Orders/Orders';
 import OrderDetail from '@/pages/OrderDetail/OrderDetail';
 import Wishlist from '@/pages/Wishlist/Wishlist';
+import Library from '@/pages/Library/Library';
 import Checkout from '@/pages/Checkout/Checkout';
 import CheckoutPay from '@/pages/CheckoutPay/CheckoutPay';
 import AdminLayout from '@/components/layout/AdminLayout/AdminLayout';
@@ -30,6 +31,10 @@ import AdminRoute from './AdminRoute';
 
 // Loaded on demand: it carries the chart library, which the shop pages never need.
 const AdminDashboard = lazy(() => import('@/pages/Admin/AdminDashboard/AdminDashboard'));
+// Likewise the reader carries pdf.js.
+const Reader = lazy(() => import('@/pages/Reader/Reader'));
+
+const readerFallback = <div className="h-72 animate-pulse rounded-lg bg-charcoal/10" />;
 
 export default function AppRoutes() {
   return (
@@ -71,6 +76,32 @@ export default function AppRoutes() {
             <ProtectedRoute>
               <Orders />
             </ProtectedRoute>
+          }
+        />
+        <Route
+          path="account/library"
+          element={
+            <ProtectedRoute>
+              <Library />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="read/:variantId"
+          element={
+            <ProtectedRoute>
+              <Suspense fallback={readerFallback}>
+                <Reader mode="library" />
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sample/:variantId"
+          element={
+            <Suspense fallback={readerFallback}>
+              <Reader mode="sample" />
+            </Suspense>
           }
         />
         <Route
