@@ -14,9 +14,6 @@ import SpecsTab from '@/features/book-detail/components/SpecsTab/SpecsTab';
 import ReviewsTab from '@/features/book-detail/components/ReviewsTab/ReviewsTab';
 import RelatedBooks from '@/features/book-detail/components/RelatedBooks/RelatedBooks';
 
-// Placeholders until wishlist / sample reader exist.
-const logAction = (action: string, ...details: unknown[]) => console.log(action, ...details);
-
 export default function BookDetail() {
   const { slug = '' } = useParams();
   // Cached per slug; refetches on window focus (price / stock may have changed).
@@ -137,10 +134,9 @@ function BookDetailView({ book }: { book: BookDetailData }) {
           <PurchasePanel
             key={variant.id}
             variant={variant}
+            bookId={book.id}
             slug={book.slug}
             title={book.title}
-            onToggleWishlist={() => logAction('Toggle wishlist:', book.id)}
-            onReadSample={(v) => logAction('Read sample:', v.sku)}
           />
         </div>
       </div>
