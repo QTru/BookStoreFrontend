@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, LayoutDashboard, LogOut, Package, User, UserCircle } from 'lucide-react';
+import { ChevronDown, Heart, LayoutDashboard, LogOut, Package, User, UserCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/toastSlice';
 import { logout, selectIsLoggedIn, selectUser } from '@/features/auth/authSlice';
@@ -132,6 +132,14 @@ function SignedInMenu({ name, email, isAdmin }: { name: string; email: string; i
             className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-forest/5"
           >
             <Package size={16} /> My orders
+          </Link>
+          <Link
+            to="/account/wishlist"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-forest/5"
+          >
+            <Heart size={16} /> My wishlist
           </Link>
           <button
             type="button"
