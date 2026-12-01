@@ -13,17 +13,26 @@ import type {
   AdminLookups,
   AdminOrderDetail,
   AdminOrderRow,
+  AdminShipment,
+  AdminShipmentDetail,
   AdminStats,
   AdminSupplier,
   BookInput,
   BookListQuery,
   BookStatus,
   CategoryInput,
+  ConfirmAllResult,
   OrderListQuery,
   ReceiptListQuery,
   ReceiptLookups,
   ReceiptSaveInput,
   ReceiptVariant,
+  ShipmentCounts,
+  ShipmentCreateInput,
+  ShipmentItem,
+  ShipmentListQuery,
+  ShipmentStatusInput,
+  ShipmentUpdateInput,
   StatsQuery,
   StockReceiptDetail,
   StockReceiptRow,
@@ -34,10 +43,14 @@ import type {
 } from '@/types/admin.types';
 
 // Backend: controllers/admin/AdminCatalogController.java, AdminPeopleController.java,
-// AdminSupplierController.java and AdminStockReceiptController.java (ADMIN only).
+// AdminSupplierController.java, AdminShipmentController.java and AdminStockReceiptController.java (ADMIN only).
 
 const A = '/api/admin';
 const R = `${A}/stock-receipts`;
+const S = `${A}/shipments`;
+// Confirming an order opens its package; a package moving on changes the order, the stock and the customer's view.
+const ORDER_CONFIRMED = ['AdminOrder', 'AdminShipment', 'Order'] as const;
+const SHIPMENT_CHANGES = ['AdminShipment', 'AdminOrder', 'Order', 'AdminBook', 'Book', 'Catalogue'] as const;
 // A supplier shows in the receipt form's choices, the list's filter and on its receipts.
 const SUPPLIER_CHANGES = ['AdminSupplier', 'AdminReceiptLookups', 'AdminReceipt'] as const;
 // A receipt changes stock: books (stock, low-stock list), the store's availability and its own lists.
@@ -177,6 +190,53 @@ export const adminApi = baseApi.injectEndpoints({
       providesTags: ['AdminOrder'],
     }),
 
+    confirmOrder: build.mutation<AdminOrderDetail, string>({
+      query: (code) => ({ url: `${A}/orders/${encodeURIComponent(code)}/confirm`, method: 'POST' }),
+      invalidatesTags: ORDER_CONFIRMED,
+    }),
+    confirmAllOrders: build.mutation<ConfirmAllResult, void>({
+      query: () => ({ url: `${A}/orders/confirm-all`, method: 'POST' }),
+      invalidatesTags: ORDER_CONFIRMED,
+    }),
+
+    // ==================== shipments ====================
+    getAdminShipments: build.query<Page<AdminShipment>, ShipmentListQuery>({
+      query: (query) => ({ url: S, params: params(query) }),
+      providesTags: ['AdminShipment'],
+    }),
+    getAdminShipmentCounts: build.query<ShipmentCounts, Pick<ShipmentListQuery, 'q' | 'carrier'>>({
+      query: (query) => ({ url: `${S}/counts`, params: params(query) }),
+      providesTags: ['AdminShipment'],
+    }),
+    getAdminShipment: build.query<AdminShipmentDetail, number>({
+      query: (id) => `${S}/${id}`,
+      providesTags: ['AdminShipment'],
+    }),
+    getShipmentCarriers: build.query<string[], void>({
+      query: () => `${S}/carriers`,
+      providesTags: ['AdminShipment'],
+    }),
+    getAssignableItems: build.query<ShipmentItem[], string>({
+      query: (orderCode) => ({ url: `${S}/assignable`, params: { orderCode } }),
+      providesTags: ['AdminShipment'],
+    }),
+    createShipment: build.mutation<AdminShipmentDetail, ShipmentCreateInput>({
+      query: (data) => ({ url: S, method: 'POST', data }),
+      invalidatesTags: ['AdminShipment', 'AdminOrder', 'Order'],
+    }),
+    updateShipment: build.mutation<AdminShipmentDetail, ShipmentUpdateInput & { id: number }>({
+      query: ({ id, ...data }) => ({ url: `${S}/${id}`, method: 'PUT', data }),
+      invalidatesTags: ['AdminShipment', 'AdminOrder', 'Order'],
+    }),
+    changeShipmentStatus: build.mutation<AdminShipmentDetail, ShipmentStatusInput & { id: number }>({
+      query: ({ id, ...data }) => ({ url: `${S}/${id}/status`, method: 'PUT', data }),
+      invalidatesTags: SHIPMENT_CHANGES,
+    }),
+    deleteShipment: build.mutation<void, number>({
+      query: (id) => ({ url: `${S}/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['AdminShipment', 'AdminOrder', 'Order'],
+    }),
+
     // ==================== stock receipts ====================
     getAdminReceipts: build.query<Page<StockReceiptRow>, ReceiptListQuery>({
       query: (query) => ({ url: R, params: params(query) }),
@@ -243,6 +303,17 @@ export const {
   useGetAdminOrdersQuery,
   useGetAdminOrderCountsQuery,
   useGetAdminOrderQuery,
+  useConfirmOrderMutation,
+  useConfirmAllOrdersMutation,
+  useGetAdminShipmentsQuery,
+  useGetAdminShipmentCountsQuery,
+  useGetAdminShipmentQuery,
+  useGetShipmentCarriersQuery,
+  useGetAssignableItemsQuery,
+  useCreateShipmentMutation,
+  useUpdateShipmentMutation,
+  useChangeShipmentStatusMutation,
+  useDeleteShipmentMutation,
   useGetAdminReceiptsQuery,
   useGetAdminReceiptQuery,
   useGetReceiptLookupsQuery,
