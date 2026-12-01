@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, LogOut, Package, User, UserCircle } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Package, User, UserCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/toastSlice';
 import { logout, selectIsLoggedIn, selectUser } from '@/features/auth/authSlice';
@@ -107,6 +107,16 @@ function SignedInMenu({ name, email, isAdmin }: { name: string; email: string; i
             </p>
             <p className="truncate text-xs text-charcoal/60">{email}</p>
           </div>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 border-b border-charcoal/10 px-4 py-2.5 text-sm font-semibold text-forest hover:bg-forest/5"
+            >
+              <LayoutDashboard size={16} /> Admin dashboard
+            </Link>
+          )}
           <Link
             to="/account"
             role="menuitem"

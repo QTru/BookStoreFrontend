@@ -4,7 +4,7 @@ import { useAppDispatch } from '@/store/hooks';
 import { showToast } from '@/store/slices/toastSlice';
 import type { AuthUser } from '@/types/auth.types';
 import { validateEmail, validateFullName, validatePhone } from '@/features/auth/authValidation';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 import { useUpdateProfileMutation } from '../../services/accountApi';
 import { usePasswordConfirmation } from '../../hooks/usePasswordConfirmation';
 import SectionCard from '../SectionCard/SectionCard';

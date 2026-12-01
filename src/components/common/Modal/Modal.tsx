@@ -8,7 +8,7 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   /** Tailwind max-width class for the panel. */
-  size?: 'max-w-sm' | 'max-w-md' | 'max-w-lg';
+  size?: 'max-w-sm' | 'max-w-md' | 'max-w-lg' | 'max-w-2xl';
 }
 
 /**
