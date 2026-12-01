@@ -1,4 +1,4 @@
-import type { AccountUpdateInput, BookInput, VariantInput } from '@/types/admin.types';
+import type { AccountUpdateInput, BookInput, SupplierInput, VariantInput } from '@/types/admin.types';
 
 // Same rules as the backend (dto/admin/*, services/admin/*), checked before sending. The server
 // checks again, including what only it can know (duplicate slug / SKU / ISBN / email).
@@ -119,6 +119,32 @@ export function validateAccount(input: AccountUpdateInput): Errors<AccountField>
     fullName: length(input.fullName, 150, 'Full name', true),
     email: !input.email.trim() ? 'Email is required' : EMAIL.test(input.email.trim()) ? null : 'Enter a valid email',
     phone: input.phone.trim() && !PHONE.test(input.phone.trim()) ? 'Enter a valid phone number' : null,
+  };
+}
+
+const TAX_CODE = /^\d{10}(-\d{3})?$/;
+const SUPPLIER_PHONE = /^[0-9+\-\s().]+$/;
+
+export type SupplierField = 'name' | 'type' | 'taxCode' | 'contactName' | 'phone' | 'email' | 'address' | 'status';
+
+export function validateSupplier(input: SupplierInput): Errors<SupplierField> {
+  const phone = input.phone.trim();
+  const email = input.email.trim();
+  return {
+    name: length(input.name, 200, 'Name', true),
+    taxCode:
+      input.taxCode.trim() && !TAX_CODE.test(input.taxCode.trim())
+        ? 'Use 10 digits, or 10 digits and -000 for a branch'
+        : null,
+    contactName: length(input.contactName, 150, 'Contact name'),
+    phone:
+      phone && !SUPPLIER_PHONE.test(phone)
+        ? 'Use digits and + ( ) . - only'
+        : phone.length > 20
+          ? 'Use at most 20 characters'
+          : null,
+    email: email && !EMAIL.test(email) ? 'Enter a valid email' : length(input.email, 255, 'Email'),
+    address: length(input.address, 300, 'Address'),
   };
 }
 

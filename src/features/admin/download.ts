@@ -30,10 +30,11 @@ async function errorOf(error: unknown) {
 }
 
 /**
- * Downloads an Excel export of an admin screen with the signed-in admin's token, passing the screen's own
- * filters so the file holds what the list shows. Throws an ApiError (status 0 = server unreachable).
+ * Downloads a file from an admin endpoint (an Excel export, a receipt PDF) with the signed-in admin's token. For
+ * exports, `params` are the screen's own filters so the file holds what the list shows. Throws an ApiError
+ * (status 0 = server unreachable).
  */
-export async function downloadExcel(
+export async function downloadFile(
   token: string | null,
   url: string,
   params: Record<string, QueryValue>,
@@ -43,7 +44,7 @@ export async function downloadExcel(
     const response = await api.get<Blob>(url, {
       params,
       responseType: 'blob',
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: { Accept: '*/*', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
     const link = document.createElement('a');
     const href = URL.createObjectURL(response.data);

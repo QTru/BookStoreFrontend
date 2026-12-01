@@ -19,8 +19,11 @@ export const baseApi = createApi({
     'AdminBook',
     'AdminCategory',
     'AdminAccount',
+    'AdminSupplier',
     'AdminOrder',
     'AdminLookups',
+    'AdminReceipt',
+    'AdminReceiptLookups',
   ],
   keepUnusedDataFor: CACHE_LIFETIME_SEC,
   // Need setupListeners() in store/index.ts.
