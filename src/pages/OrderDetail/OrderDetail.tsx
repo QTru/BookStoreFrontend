@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Ban, BookOpenCheck, CircleCheck, PackageX, X } from 'lucide-react';
+import { ArrowLeft, CircleCheck, PackageX, X } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/features/auth/authSlice';
 import { formatCurrency } from '@/utils/formatCurrency';
@@ -9,7 +9,7 @@ import { PAYMENT_METHOD, PAYMENT_STATUS, formatDate, formatDateTime } from '@/fe
 import OrderStatusBadge from '@/features/orders/components/OrderStatusBadge/OrderStatusBadge';
 import DeliveryProgress from '@/features/orders/components/DeliveryProgress/DeliveryProgress';
 import OrderTimeline from '@/features/orders/components/OrderTimeline/OrderTimeline';
-import ShipmentGroup, { ItemGroup } from '@/features/orders/components/ShipmentGroup/ShipmentGroup';
+import OrderItems from '@/features/orders/components/OrderItems/OrderItems';
 import OrderActions from '@/features/orders/components/OrderActions/OrderActions';
 import type { OrderDetail as Order } from '@/types/order.types';
 
@@ -30,43 +30,6 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
       <dt className={strong ? '' : 'text-charcoal/60'}>{label}</dt>
       <dd className={strong ? 'text-accent' : ''}>{value}</dd>
     </div>
-  );
-}
-
-/** Lines grouped by package; digital lines in their own group; a cancelled order lists them plainly. */
-function OrderItems({ order }: { order: Order }) {
-  const byId = new Map(order.items.map((i) => [i.id, i]));
-  const digital = order.items.filter((i) => i.formatType === 'EBOOK' || i.formatType === 'AUDIOBOOK');
-  const unassigned = order.items.filter((i) => !digital.includes(i) && i.shipmentId === null);
-
-  if (order.status === 'CANCELLED') {
-    return <ItemGroup icon={<Ban size={18} />} title="Items" meta="This order was cancelled" items={order.items} />;
-  }
-  return (
-    <>
-      {order.shipments.map((s, i) => (
-        <ShipmentGroup
-          key={s.id}
-          shipment={s}
-          index={i + 1}
-          count={order.shipments.length}
-          items={s.itemIds.map((id) => byId.get(id)!).filter(Boolean)}
-        />
-      ))}
-      {unassigned.length > 0 && <ItemGroup icon={<PackageX size={18} />} title="Not packed yet" items={unassigned} />}
-      {digital.length > 0 && (
-        <ItemGroup
-          icon={<BookOpenCheck size={18} />}
-          title="Digital items"
-          meta={
-            digital[0]!.deliveryState === 'DELIVERED'
-              ? 'Available in your library'
-              : 'Added to your library once the payment goes through'
-          }
-          items={digital}
-        />
-      )}
-    </>
   );
 }
 

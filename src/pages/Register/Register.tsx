@@ -8,7 +8,7 @@ import { selectIsLoggedIn } from '@/features/auth/authSlice';
 import { useRegisterMutation } from '@/features/auth/services/authApi';
 import { validateEmail, validateFullName, validateNewPassword, validatePhone } from '@/features/auth/authValidation';
 import AuthLayout from '@/features/auth/components/AuthLayout/AuthLayout';
-import FormField from '@/features/auth/components/FormField/FormField';
+import FormField from '@/components/common/FormField/FormField';
 import PasswordStrengthMeter from '@/features/auth/components/PasswordStrengthMeter/PasswordStrengthMeter';
 
 type Field = 'fullName' | 'email' | 'phone' | 'password' | 'confirm';
