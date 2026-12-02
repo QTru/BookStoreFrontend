@@ -8,6 +8,8 @@ interface ResultsToolbarProps {
   sort: SortOption;
   size: number;
   activeFilterCount: number;
+  /** A search text is set, so "Most relevant" can be chosen. */
+  hasKeyword: boolean;
   onSortChange: (sort: SortOption) => void;
   onSizeChange: (size: number) => void;
   onOpenFilters: () => void;
@@ -21,6 +23,7 @@ export default function ResultsToolbar({
   sort,
   size,
   activeFilterCount,
+  hasKeyword,
   onSortChange,
   onSizeChange,
   onOpenFilters,
@@ -43,12 +46,18 @@ export default function ResultsToolbar({
       <div className="ml-auto flex items-center gap-3">
         <label className="flex items-center gap-2 text-sm">
           <span className="hidden sm:inline">Sort by</span>
-          <select value={sort} onChange={(event) => onSortChange(event.target.value as SortOption)} className={selectClass}>
-            {(Object.keys(SORT_LABELS) as SortOption[]).map((option) => (
-              <option key={option} value={option}>
-                {SORT_LABELS[option]}
-              </option>
-            ))}
+          <select
+            value={sort}
+            onChange={(event) => onSortChange(event.target.value as SortOption)}
+            className={selectClass}
+          >
+            {(Object.keys(SORT_LABELS) as SortOption[])
+              .filter((option) => option !== 'relevance' || hasKeyword)
+              .map((option) => (
+                <option key={option} value={option}>
+                  {SORT_LABELS[option]}
+                </option>
+              ))}
           </select>
         </label>
         <label className="hidden items-center gap-2 text-sm sm:flex">

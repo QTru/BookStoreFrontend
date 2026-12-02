@@ -8,6 +8,7 @@ export const FORMAT_LABELS: Record<FormatType, string> = {
 };
 
 export const SORT_LABELS: Record<SortOption, string> = {
+  relevance: 'Most relevant',
   newest: 'Newest',
   price_asc: 'Price: low to high',
   price_desc: 'Price: high to low',
