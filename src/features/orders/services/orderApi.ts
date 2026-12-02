@@ -1,8 +1,8 @@
 import { baseApi } from '@/services/baseApi';
 import type { Page } from '@/types/catalogue.types';
-import type { OrderCounts, OrderDetail, OrderStatus, OrderSummary } from '@/types/order.types';
+import type { OrderCounts, OrderDetail, OrderStatus, OrderSummary, ReturnInput } from '@/types/order.types';
 
-// Backend: controllers/MyOrderController.java (read only).
+// Backend: controllers/MyOrderController.java.
 
 const ORDERS = '/api/accounts/me/orders';
 export const ORDERS_PAGE_SIZE = 10;
@@ -30,7 +30,17 @@ export const orderApi = baseApi.injectEndpoints({
       query: ({ code }) => `${ORDERS}/${encodeURIComponent(code)}`,
       providesTags: ['Order'],
     }),
+
+    /** Asks to return books of a completed order; the shop reviews it. */
+    requestReturn: build.mutation<OrderDetail, ReturnInput>({
+      query: ({ code, ...data }) => ({
+        url: `${ORDERS}/${encodeURIComponent(code)}/returns`,
+        method: 'POST',
+        data,
+      }),
+      invalidatesTags: ['Order'],
+    }),
   }),
 });
 
-export const { useGetMyOrdersQuery, useGetOrderCountsQuery, useGetMyOrderQuery } = orderApi;
+export const { useGetMyOrdersQuery, useGetOrderCountsQuery, useGetMyOrderQuery, useRequestReturnMutation } = orderApi;
