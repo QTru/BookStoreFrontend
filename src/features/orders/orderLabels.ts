@@ -1,4 +1,12 @@
-import type { DeliveryState, OrderStatus, PaymentMethod, PaymentStatus, ShipmentStatus } from '@/types/order.types';
+import type {
+  DeliveryState,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+  RefundStatus,
+  ReturnReason,
+  ShipmentStatus,
+} from '@/types/order.types';
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; badge: string }> = {
   PENDING: { label: 'Awaiting confirmation', badge: 'bg-amber-100 text-amber-800' },
@@ -31,6 +39,22 @@ export const SHIPMENT_STATUS: Record<ShipmentStatus, string> = {
   PREPARING: 'Preparing',
   SHIPPED: 'On the way',
   DELIVERED: 'Delivered',
+};
+
+export const RETURN_REASON: Record<ReturnReason, string> = {
+  CHANGED_MIND: 'I changed my mind',
+  DAMAGED: 'Damaged in transit',
+  PRINT_DEFECT: 'Printing defect or missing pages',
+  WRONG_ITEM: 'Wrong book delivered',
+  EBOOK_DEFECT: 'The file is broken or will not open',
+  OTHER: 'Another reason',
+};
+
+export const RETURN_STATUS: Record<RefundStatus, { label: string; badge: string }> = {
+  REQUESTED: { label: 'Waiting for review', badge: 'bg-amber-100 text-amber-800' },
+  APPROVED: { label: 'Approved: send the books back', badge: 'bg-sky-100 text-sky-800' },
+  REJECTED: { label: 'Not accepted', badge: 'bg-charcoal/10 text-charcoal/70' },
+  REFUNDED: { label: 'Refunded', badge: 'bg-forest/10 text-forest' },
 };
 
 export const PAYMENT_METHOD: Record<PaymentMethod, string> = {

@@ -10,6 +10,7 @@ import OrderStatusBadge from '@/features/orders/components/OrderStatusBadge/Orde
 import DeliveryProgress from '@/features/orders/components/DeliveryProgress/DeliveryProgress';
 import OrderTimeline from '@/features/orders/components/OrderTimeline/OrderTimeline';
 import OrderItems from '@/features/orders/components/OrderItems/OrderItems';
+import OrderReturns from '@/features/orders/components/OrderReturns/OrderReturns';
 import OrderActions from '@/features/orders/components/OrderActions/OrderActions';
 import type { OrderDetail as Order } from '@/types/order.types';
 
@@ -143,6 +144,7 @@ export default function OrderDetail() {
         <div className="min-w-0 space-y-4">
           <OrderTimeline order={order} />
           <OrderItems order={order} />
+          <OrderReturns order={order} />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
@@ -197,7 +199,13 @@ export default function OrderDetail() {
             </Panel>
           )}
 
-          <OrderActions code={order.orderCode} status={order.status} paymentDueAt={order.paymentDueAt} />
+          <OrderActions
+            code={order.orderCode}
+            status={order.status}
+            paymentDueAt={order.paymentDueAt}
+            canCancel={order.canCancel}
+            order={order}
+          />
         </aside>
       </div>
     </div>

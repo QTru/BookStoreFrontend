@@ -1,6 +1,6 @@
 import { baseApi } from '@/services/baseApi';
 import type { CheckoutQuote, PaymentOutcome, PlaceOrderInput, PlaceOrderResult } from '@/types/checkout.types';
-import type { OrderDetail } from '@/types/order.types';
+import type { CancelReason, OrderDetail } from '@/types/order.types';
 
 // Backend: controllers/CheckoutController.java (quote) and MyOrderController.java (place, simulated payment).
 
@@ -29,17 +29,17 @@ export const checkoutApi = baseApi.injectEndpoints({
       invalidatesTags: ['Order'],
     }),
 
-    /** Gives up an order paid online before paying it (stock and voucher are given back). */
-    cancelUnpaidOrder: build.mutation<OrderDetail, string>({
-      query: (code) => ({ url: `${ORDERS}/${encodeURIComponent(code)}/cancel`, method: 'POST' }),
+    /** Cancels an order that is not shipped and not paid (stock and voucher are given back). */
+    cancelOrder: build.mutation<OrderDetail, { code: string; reason: CancelReason }>({
+      query: ({ code, reason }) => ({
+        url: `${ORDERS}/${encodeURIComponent(code)}/cancel`,
+        method: 'POST',
+        data: { reason },
+      }),
       invalidatesTags: ['Order'],
     }),
   }),
 });
 
-export const {
-  useGetCheckoutQuoteQuery,
-  usePlaceOrderMutation,
-  useSimulatePaymentMutation,
-  useCancelUnpaidOrderMutation,
-} = checkoutApi;
+export const { useGetCheckoutQuoteQuery, usePlaceOrderMutation, useSimulatePaymentMutation, useCancelOrderMutation } =
+  checkoutApi;
