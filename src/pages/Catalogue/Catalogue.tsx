@@ -90,6 +90,8 @@ export default function Catalogue() {
               books={data?.content ?? null}
               loading={loading}
               skeletonCount={query.size}
+              surface={query.q.trim() ? 'search' : 'catalogue'}
+              positionOffset={(query.page - 1) * query.size}
               hasFilters={activeFilterCount > 0}
               pageOutOfRange={!!data && data.content.length === 0 && data.totalElements > 0}
               onFirstPage={() => setPage(1)}

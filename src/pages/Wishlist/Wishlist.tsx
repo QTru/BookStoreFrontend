@@ -87,9 +87,9 @@ export default function Wishlist() {
         ) : (
           <>
             <ul className={`${gridClass} transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
-              {data.content.map((book) => (
+              {data.content.map((book, index) => (
                 <li key={book.id} className="relative">
-                  <BookCard book={book} />
+                  <BookCard book={book} surface="wishlist" position={index} />
                   <button
                     type="button"
                     onClick={() => void remove(book.id, book.title)}

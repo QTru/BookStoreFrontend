@@ -13,6 +13,9 @@ interface BookGridProps {
   pageOutOfRange: boolean;
   onClearFilters: () => void;
   onFirstPage: () => void;
+  /** Where the cards are shown (search or catalogue) and the rank of the first one (pages after the first). */
+  surface?: string;
+  positionOffset?: number;
 }
 
 const gridClass = 'grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4';
@@ -25,6 +28,8 @@ export default function BookGrid({
   pageOutOfRange,
   onClearFilters,
   onFirstPage,
+  surface = 'catalogue',
+  positionOffset = 0,
 }: BookGridProps) {
   // First load: nothing to show yet.
   if (books === null) {
@@ -73,7 +78,9 @@ export default function BookGrid({
           <>
             <PackageOpen size={40} className="text-charcoal/30" />
             <h2 className="font-serif text-xl font-bold">No books available yet</h2>
-            <p className="text-sm text-charcoal/60">There are no products in the store right now. Please check back later.</p>
+            <p className="text-sm text-charcoal/60">
+              There are no products in the store right now. Please check back later.
+            </p>
           </>
         )}
       </div>
@@ -83,8 +90,8 @@ export default function BookGrid({
   // Later loads: keep the previous page visible but dimmed.
   return (
     <div className={`${gridClass} transition-opacity ${loading ? 'opacity-50' : ''}`} aria-busy={loading}>
-      {books.map((book) => (
-        <BookCard key={book.id} book={book} />
+      {books.map((book, index) => (
+        <BookCard key={book.id} book={book} surface={surface} position={positionOffset + index} />
       ))}
     </div>
   );
