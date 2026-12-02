@@ -16,12 +16,14 @@ interface BookCardProps {
   position?: number;
   /** The recommendation list the card belongs to (the recommender sets it). */
   requestId?: string;
+  /** A line under the authors, e.g. why the book is recommended. */
+  note?: string;
 }
 
 const formatAuthors = (authors: string[]) =>
   authors.length <= 2 ? authors.join(', ') : `${authors.slice(0, 2).join(', ')} +${authors.length - 2}`;
 
-export default function BookCard({ book, surface = 'other', position, requestId }: BookCardProps) {
+export default function BookCard({ book, surface = 'other', position, requestId, note }: BookCardProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closePicker = useCallback(() => setPickerOpen(false), []);
@@ -55,6 +57,7 @@ export default function BookCard({ book, surface = 'other', position, requestId 
           </Link>
         </h3>
         <p className="truncate text-sm text-charcoal/60">{formatAuthors(book.authors)}</p>
+        {note && <p className="line-clamp-2 text-xs font-medium text-forest">{note}</p>}
 
         {book.reviewCount > 0 ? (
           <StarRating rating={book.avgRating} reviewCount={book.reviewCount} />

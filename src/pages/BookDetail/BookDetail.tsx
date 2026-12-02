@@ -13,6 +13,7 @@ import DetailTabs from '@/features/book-detail/components/DetailTabs/DetailTabs'
 import SpecsTab from '@/features/book-detail/components/SpecsTab/SpecsTab';
 import ReviewsTab from '@/features/book-detail/components/ReviewsTab/ReviewsTab';
 import RelatedBooks from '@/features/book-detail/components/RelatedBooks/RelatedBooks';
+import { SimilarBooksShelf } from '@/features/recommendations';
 import { useDwell } from '@/features/tracking';
 
 export default function BookDetail() {
@@ -161,6 +162,10 @@ function BookDetailView({ book }: { book: BookDetailData }) {
             },
           ]}
         />
+      </div>
+
+      <div className="mt-10 empty:hidden">
+        <SimilarBooksShelf slug={book.slug} />
       </div>
 
       {related.data && (

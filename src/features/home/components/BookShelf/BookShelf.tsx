@@ -13,6 +13,12 @@ interface BookShelfProps {
   onRetry: () => void;
   /** Catalogue link showing the same list (and sharing its cache entry). */
   viewAllTo?: string;
+  /** Where the cards are reported to be shown (default: named after the title). */
+  surface?: string;
+  /** The recommendation list the cards belong to. */
+  requestId?: string;
+  /** A line for some cards (book id to text), e.g. why each is recommended. */
+  notes?: ReadonlyMap<number, string>;
 }
 
 const SKELETON_COUNT = 5;
@@ -22,7 +28,17 @@ const ITEM_CLASS = 'w-40 shrink-0 snap-start sm:w-44';
  * One horizontally scrolling row of book cards, without a scrollbar: drag with the mouse,
  * swipe on touch screens, or Tab through the cards. Renders nothing when loaded and empty.
  */
-export default function BookShelf({ title, books, loading, error, onRetry, viewAllTo }: BookShelfProps) {
+export default function BookShelf({
+  title,
+  books,
+  loading,
+  error,
+  onRetry,
+  viewAllTo,
+  surface,
+  requestId,
+  notes,
+}: BookShelfProps) {
   const dragScrollRef = useDragScroll();
 
   if (!loading && !error && books.length === 0) return null;
@@ -70,7 +86,13 @@ export default function BookShelf({ title, books, loading, error, onRetry, viewA
             : books.map((book, index) => (
                 // grid: the card fills the item, so every card in the row has the same height.
                 <li key={book.id} className={`${ITEM_CLASS} grid`}>
-                  <BookCard book={book} surface={toSurface(`shelf ${title}`)} position={index} />
+                  <BookCard
+                    book={book}
+                    surface={surface ?? toSurface(`shelf ${title}`)}
+                    position={index}
+                    requestId={requestId}
+                    note={notes?.get(book.id)}
+                  />
                 </li>
               ))}
         </ul>
