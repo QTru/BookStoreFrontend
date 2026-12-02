@@ -54,6 +54,7 @@ export default function Catalogue() {
             sort={query.sort}
             size={query.size}
             activeFilterCount={activeFilterCount}
+            hasKeyword={query.q.trim() !== ''}
             onSortChange={(sort) => updateFilters({ sort })}
             onSizeChange={(size) => updateFilters({ size })}
             onOpenFilters={() => setDrawerOpen(true)}
@@ -68,7 +69,10 @@ export default function Catalogue() {
           />
 
           {error ? (
-            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700">
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700"
+            >
               <span className="flex-1">{error}</span>
               <button
                 type="button"
