@@ -32,6 +32,8 @@ export interface OrderSummary {
   previews: OrderItemPreview[];
   paymentMethod: PaymentMethod | null;
   paymentStatus: PaymentStatus | null;
+  /** Not shipped and nothing paid: the customer may still cancel it. */
+  canCancel: boolean;
 }
 
 export interface OrderShipment {
@@ -89,9 +91,14 @@ export interface OrderDetail {
   payment: { method: PaymentMethod; provider: string | null; status: PaymentStatus; paidAt: string | null } | null;
   /** Paid online and not paid yet: when the order is cancelled automatically if still unpaid. */
   paymentDueAt: string | null;
+  /** Not shipped and nothing paid: the customer may still cancel it. */
+  canCancel: boolean;
   shipments: OrderShipment[];
   items: OrderLine[];
 }
 
 /** Order count per status, plus ALL. */
 export type OrderCounts = Record<OrderStatus | 'ALL', number>;
+
+/** Reasons a customer can give when cancelling (backend: CancelOrderRequest.Reason). */
+export type CancelReason = 'CHANGED_MIND' | 'SLOW_DELIVERY' | 'OTHER';

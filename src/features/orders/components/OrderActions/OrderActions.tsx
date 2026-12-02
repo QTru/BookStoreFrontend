@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, CreditCard, RotateCcw, XCircle } from 'lucide-react';
+import { Clock, CreditCard, RotateCcw } from 'lucide-react';
 import CancelUnpaidOrderButton from '@/features/checkout/components/CancelUnpaidOrderButton/CancelUnpaidOrderButton';
 import { formatClock, formatRemaining, usePaymentCountdown } from '@/features/checkout/hooks/usePaymentCountdown';
 import type { OrderStatus } from '@/types/order.types';
@@ -9,19 +9,22 @@ interface OrderActionsProps {
   status: OrderStatus;
   /** Paid online and not paid yet: when it is cancelled automatically; null otherwise. */
   paymentDueAt: string | null;
+  /** Not shipped and nothing paid: the customer may cancel it. */
+  canCancel: boolean;
 }
 
 /**
- * An unpaid online order: "Pay now" (before its deadline) and "Cancel order". Cancelling other
- * orders (before they are processed) and returns (after completion) are not available yet, so
- * those buttons are shown disabled.
+ * An unpaid online order: "Pay now" (before its deadline). "Cancel order" while the order is not shipped
+ * and not paid; a paid order that is not shipped yet is cancelled through the shop. Returns (after
+ * completion) are not available yet, so that button is shown disabled.
  */
-export default function OrderActions({ code, status, paymentDueAt }: OrderActionsProps) {
+export default function OrderActions({ code, status, paymentDueAt, canCancel }: OrderActionsProps) {
   const remaining = usePaymentCountdown(paymentDueAt);
   const awaitingPayment = paymentDueAt !== null && remaining !== null;
-  const canCancelLater = !awaitingPayment && (status === 'PENDING' || status === 'CONFIRMED');
+  const cancelOnly = canCancel && !awaitingPayment;
+  const paidBeforeShipping = !canCancel && (status === 'PENDING' || status === 'CONFIRMED');
   const canReturn = status === 'COMPLETED';
-  if (!awaitingPayment && !canCancelLater && !canReturn) return null;
+  if (!awaitingPayment && !cancelOnly && !paidBeforeShipping && !canReturn) return null;
 
   return (
     <div className="space-y-2">
@@ -38,22 +41,18 @@ export default function OrderActions({ code, status, paymentDueAt }: OrderAction
               <Clock size={12} /> Pay by {formatClock(paymentDueAt)} ({formatRemaining(remaining)} left), or the order
               is cancelled.
             </p>
-            <CancelUnpaidOrderButton code={code} />
+            {canCancel && <CancelUnpaidOrderButton code={code} />}
           </>
         ) : (
           <p className="rounded-md bg-red-50 p-3 text-center text-xs text-red-700">
             The time to pay has run out: this order is being cancelled.
           </p>
         ))}
-      {canCancelLater && (
-        <button
-          type="button"
-          disabled
-          aria-describedby="order-actions-soon"
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-md border border-charcoal/20 px-4 py-2.5 text-sm font-semibold text-charcoal/50"
-        >
-          <XCircle size={16} /> Cancel order
-        </button>
+      {cancelOnly && <CancelUnpaidOrderButton code={code} />}
+      {paidBeforeShipping && (
+        <p className="rounded-md bg-charcoal/5 p-3 text-center text-xs text-charcoal/70">
+          This order is already paid. To cancel it and get a refund, please contact the shop.
+        </p>
       )}
       {canReturn && (
         <button
@@ -65,9 +64,9 @@ export default function OrderActions({ code, status, paymentDueAt }: OrderAction
           <RotateCcw size={16} /> Request a return
         </button>
       )}
-      {(canCancelLater || canReturn) && (
+      {canReturn && (
         <p id="order-actions-soon" className="text-center text-xs text-charcoal/50">
-          Cancelling and returns are coming soon
+          Returns are coming soon
         </p>
       )}
     </div>

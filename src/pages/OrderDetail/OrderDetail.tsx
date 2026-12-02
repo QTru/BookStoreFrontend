@@ -197,7 +197,12 @@ export default function OrderDetail() {
             </Panel>
           )}
 
-          <OrderActions code={order.orderCode} status={order.status} paymentDueAt={order.paymentDueAt} />
+          <OrderActions
+            code={order.orderCode}
+            status={order.status}
+            paymentDueAt={order.paymentDueAt}
+            canCancel={order.canCancel}
+          />
         </aside>
       </div>
     </div>
