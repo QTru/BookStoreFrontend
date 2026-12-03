@@ -1,75 +1,52 @@
-# React + TypeScript + Vite
+# BookStoreFrontend – Hướng dẫn chạy
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite. Web chạy ở http://localhost:5173.
 
-Currently, two official plugins are available:
+## Yêu cầu
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 trở lên
+- Backend đã chạy ở http://localhost:8080 (xem `BookStoreBackend/README.md`)
 
-## React Compiler
+## Các bước
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Cài thư viện (chỉ cần lần đầu, hoặc khi `package.json` đổi):
 
-## Expanding the ESLint configuration
+   ```powershell
+   npm install
+   ```
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+2. Chạy ở chế độ phát triển:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+   ```powershell
+   npm run dev
+   ```
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+3. Mở http://localhost:5173.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Tài khoản mẫu
+
+Mật khẩu của cả hai: `123456`
+
+| Vai trò | Email |
+|---|---|
+| Khách hàng | an.vu.04@gmail.com |
+| Quản trị | admin@bookstore.vn |
+
+Tài khoản quản trị vào trang quản lý tại http://localhost:5173/admin.
+
+## Đổi địa chỉ backend (tùy chọn)
+
+Mặc định web gọi `http://localhost:8080`. Nếu backend ở địa chỉ khác, tạo file `.env.local` cạnh `package.json`:
 
 ```
+VITE_API_BASE_URL=https://dia-chi-backend
+```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Rồi chạy lại `npm run dev`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Build bản chạy thật (tùy chọn)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm run build
+npm run preview
 ```
